@@ -180,6 +180,33 @@ log(s) = () -> (Base.println(s); nothing)
 Qualify `Base.` for anything your shim *calls* if the module shadows it
 (e.g. `log`, `error`, `read`, `write` are all PS foreign names).
 
+**What a foreign is called in Julia.** A shim defines each foreign under
+the name the generated module will look for, which is the PureScript name
+mangled by `toJuliaIdent` and `identToJlName`
+(`src/Language/PureScript/Julia/CodeGen/Common.hs`):
+
+| in PureScript | in the shim | rule |
+|---|---|---|
+| `exit'`, `go''` | `exit′`, `go′′` | each `'` becomes U+2032 PRIME (`\prime<tab>` in the REPL) |
+| `end`, `type`, `nothing`, `in` | `end_`, `type_`, `nothing_`, `in_` | a Julia keyword or unassignable name gets a trailing `_` |
+| `a.b`, `x-y` | `a_b`, `x_y` | `.` and `-` become `_` |
+| `$x` | `_dollar_x` | `$` becomes `_dollar_` |
+| a name starting with `_psmod_` or `_ps_` | `_psmod__…`, `_ps__…` | an extra `_`, keeping the generator's namespaces apart |
+| any other character Julia rejects | `_uXXXX` | its code point in four hex digits |
+
+Letters (Unicode included), digits and `_` are kept as written. A module
+named `Main`, `Base`, `Core` or `PurejlRuntime` becomes `Main_` and so on,
+so `Main`'s co-located shim is still `Main.jl`, but in the `ffi-jl/`
+fallback it is `Main__foreign.jl`.
+
+**Reading a `Json` object or a `Foreign.Object`.** One arrives as a
+`PSObject` (ADR-0011), which is in scope in every module. Read it as you
+read a record: `o["k"]`, `haskey(o, "k")`, `get(o, "k", default)`; and
+`keys(o)`, `length(o)` and `for (k, v) in o` walk it in JavaScript's order.
+It is read-only. To hand an object back, return a `Dict{String,Any}`: every
+`Json` and `Object` shim accepts one (its keys are then taken sorted). The
+representation canary (`examples/repr-canary`) pins all of this.
+
 ## Testing
 
 ### Cross-backend differential suite — `test-suite/`

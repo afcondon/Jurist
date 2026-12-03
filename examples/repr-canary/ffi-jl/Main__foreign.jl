@@ -59,3 +59,16 @@ checkEffectThunk(eff) = _assert(
 checkArrayVector(xs) = _assert(
     xs isa Base.AbstractVector && Base.length(xs) == 3 && xs[1] == 10,
     "Array expected a Vector, got " * Base.repr(xs))
+
+# A JSON object (and a Foreign.Object) == PSObject (ADR-0011). A foreign reads
+# it as it reads a record, o["k"], haskey and get, and walks it in
+# JavaScript's enumeration order: index-like keys first, ascending, then the
+# rest in insertion order. Not an AbstractDict: shims take that to mean a
+# record.
+checkObjectRead(o) = _assert(
+    o isa PSObject && !(o isa Base.AbstractDict) &&
+        o["b"] == 2.0 && o["a"] == "x" && Base.haskey(o, "7") && !Base.haskey(o, "c") &&
+        Base.get(o, "c", 0) == 0 && Base.get(o, "a", 0) == "x" &&
+        Base.collect(Base.keys(o)) == ["7", "b", "a"] && Base.length(o) == 3 && !Base.isempty(o) &&
+        [k for (k, _) in o] == ["7", "b", "a"] && Base.Dict(Base.pairs(o)) == Base.Dict("7" => 7.0, "b" => 2.0, "a" => "x"),
+    "JSON object expected a PSObject readable by key in JS order, got " * Base.repr(o))

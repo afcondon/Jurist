@@ -5,6 +5,9 @@ package:
     - effect
     - console
     - maybe
+    - argonaut-core
+    - foreign-object
+    - tuples
 workspace:
   packageSet:
     registry: 57.1.0

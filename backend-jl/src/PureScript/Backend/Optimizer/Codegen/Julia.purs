@@ -130,7 +130,7 @@ type ModuleOutput =
 -- | the name has to resolve in the including module's scope.
 runtimeImport :: String
 runtimeImport =
-  "import ..PurejlRuntime: _runtime_lazy, _js_number_string, _int32, _int_div, _zshr, PSData, PSEff, PSRecord, _TcoDone, _ps_rec, _ps_rec_dyn, _ps_get, _ps_update"
+  "import ..PurejlRuntime: _runtime_lazy, _js_number_string, _int32, _int_div, _zshr, PSData, PSEff, PSObject, PSRecord, _TcoDone, _ps_rec, _ps_rec_dyn, _ps_get, _ps_update"
 
 --------------------------------------------------------------------------------
 -- The emit monad

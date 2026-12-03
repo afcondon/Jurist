@@ -109,3 +109,17 @@ the JS backend line for line.
   canonical form can sort for itself, as `Glassbox.Canonical` does.
 - **`OrderedCollections.OrderedDict`.** Rejected for the same
   no-dependencies reason, and it would not give the array-index rule.
+
+## Amendment, 2026-12-03: a user's shim can read a `PSObject`
+
+Grid Explorer's Julia column (afcondon/grid-explorer) was the first program
+whose own foreign file is handed a `Json` object. It could not read one: a
+`PSObject` had no `getindex`, `haskey` or `get`, and the type was not in
+scope in a generated module, so a shim had to reach into `o.d`, which is the
+representation. The runtime now gives `PSObject` those three, plus `keys`,
+`length`, `isempty`, iteration and `pairs`, all in JavaScript's enumeration
+order, and every generated module imports `PSObject` beside `PSData`
+(both lanes). It is still not an `AbstractDict`, because the shims read an
+`AbstractDict` as a record, and still read-only: a shim hands an object back
+as a `Dict{String,Any}`, as before. `examples/repr-canary` pins it
+(`repr-object-read`).

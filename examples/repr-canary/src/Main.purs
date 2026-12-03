@@ -15,9 +15,12 @@ module Main where
 
 import Prelude
 
+import Data.Argonaut.Core (Json, fromNumber, fromObject, fromString)
 import Data.Maybe (Maybe(..))
+import Data.Tuple (Tuple(..))
 import Effect (Effect)
 import Effect.Console (log)
+import Foreign.Object as Object
 
 newtype Wrapped = Wrapped Int
 
@@ -30,6 +33,7 @@ foreign import checkSameType :: forall a. a -> a -> String
 foreign import checkNewtypeErased :: Wrapped -> Int -> String
 foreign import checkEffectThunk :: Effect Unit -> String
 foreign import checkArrayVector :: Array Int -> String
+foreign import checkObjectRead :: Json -> String
 
 -- A record whose closure captures the record before it. If a record kept
 -- the type of every field, this one's type would be as deep as the chain,
@@ -51,6 +55,12 @@ topRecord = { b: 2, a: 1 }
 inFunction :: Int -> { a :: Int, b :: Int }
 inFunction n = { a: n, b: 2 }
 
+-- | A JSON object with an index-like key inserted last: JavaScript lists
+-- | "7" first, then "b" and "a" in the order they were inserted.
+jsonObject :: Json
+jsonObject = fromObject (Object.fromFoldable
+  [ Tuple "b" (fromNumber 2.0), Tuple "a" (fromString "x"), Tuple "7" (fromNumber 7.0) ])
+
 base :: Step
 base = { depth: 0, rest: \_ -> 0 }
 
@@ -65,4 +75,5 @@ main = do
   log ("repr-newtype-erased: " <> checkNewtypeErased (Wrapped 42) 42)
   log ("repr-effect-thunk:   " <> checkEffectThunk (pure unit))
   log ("repr-array-vector:   " <> checkArrayVector [ 10, 20, 30 ])
+  log ("repr-object-read:    " <> checkObjectRead jsonObject)
   log "repr-canary: all representation contracts hold"

@@ -675,11 +675,7 @@
       }
     },
     "extra_packages": {
-      "glassbox": {
-        "git": "https://github.com/afcondon/purescript-glassbox.git",
-        "ref": "431dc2c013c4a4b9e751731b1e8e70b9d57bcacd",
-        "subdir": "core"
-      }
+      "glassbox": "0.1.0"
     }
   },
   "packages": {
@@ -966,10 +962,9 @@
       ]
     },
     "glassbox": {
-      "type": "git",
-      "url": "https://github.com/afcondon/purescript-glassbox.git",
-      "rev": "431dc2c013c4a4b9e751731b1e8e70b9d57bcacd",
-      "subdir": "core",
+      "type": "registry",
+      "version": "0.1.0",
+      "integrity": "sha256-RuCSXzDJqcDNHDhz73aS4qnYa6ZawFFdt3GG/ulTmtI=",
       "dependencies": [
         "argonaut-core",
         "arrays",

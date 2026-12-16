@@ -26,3 +26,7 @@ package:
 workspace:
   packageSet:
     registry: 77.5.0
+  extraPackages:
+    hylograph-selection: "0.8.0"
+    hylograph-graph: "0.3.2"
+    hylograph-transitions: "0.1.1"

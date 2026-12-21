@@ -31,6 +31,6 @@ workspace:
     numexpr-staging:
       path: ../staging
   packageSet:
-    registry: 57.1.0
+    registry: 87.4.0
   backend:
     cmd: "true"

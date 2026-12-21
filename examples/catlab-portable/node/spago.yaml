@@ -28,4 +28,4 @@ workspace:
     petri-core:
       path: ../../petri-catlab/core
   packageSet:
-    registry: 57.1.0
+    registry: 87.4.0

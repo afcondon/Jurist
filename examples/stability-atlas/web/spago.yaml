@@ -37,4 +37,4 @@ workspace:
     numexpr-core:
       path: ../../numexpr-edsl/core
   packageSet:
-    registry: 57.1.0
+    registry: 87.4.0

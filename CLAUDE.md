@@ -1,21 +1,23 @@
 # CLAUDE.md — Jurist (PureScript → Julia, `purejl`)
 
 Guidance for agents working in this repo. Read the family section once. It
-is the same in all three backend repos, and it carries the intent that the
+is the same in both backend repos, and it carries the intent that the
 rest of the design follows from. The part after it is specific to Jurist.
 
 Jurist is the family's **reference architecture**. The ADR format, the
 differential-conformance method and the shared `Test.*` corpus started here,
-and Pythia and Gnomon follow it. A change to the method here is a change for
+and Pythia follows it. A change to the method here is a change for
 the family.
 
-<!-- FAMILY SECTION: identical in Jurist, Pythia and Gnomon. Edit all three together. -->
+<!-- FAMILY SECTION: identical in Jurist and Pythia. Edit both together. -->
 
 ## What this family is for
 
-Jurist (Julia), Pythia (Python) and Gnomon (Go) are full backends for the
-PureScript language, peers of the JavaScript backend, built on one shared
-architecture. They exist for one claim:
+Jurist (Julia) and Pythia (Python) are full backends for the PureScript
+language, peers of the JavaScript backend, built on one shared architecture.
+(Gnomon, for Go, was the third until December 2026. It is retired in favour
+of googoo, another author's Go backend, and its repo is not held to this
+section.) They exist for one claim:
 
 > **One typed model of your state, checked once, running wherever the
 > computation belongs.**
@@ -30,10 +32,9 @@ That claim has two halves, and they differ in how well they are established:
    harness exists to prove, and it is the load-bearing half.
 2. **Reach.** Each runtime has things the others lack. Julia has symbolic
    computation and ModelingToolkit, and real shared-memory threading. Python
-   has gravity: numpy, scipy, pandapower, DuckDB. Go has a single static
-   binary with no runtime to install. A computation should run where it is
-   most cleanly expressed, as mathematicians move a problem into the
-   representation where it is easiest to solve. That analogy is the
+   has gravity: numpy, scipy, pandapower, DuckDB. A computation should run
+   where it is most cleanly expressed, as mathematicians move a problem into
+   the representation where it is easiest to solve. That analogy is the
    motivation, not the argument: the argument stands without it.
 
 The layout comes from Kevin Jameson's *Multi-Platform Code Management*
@@ -48,13 +49,14 @@ is: **divergence is surfaced, never concealed.**
 
 **Should this be on another runtime at all?** Decide in this order:
 
-- **Capability:** it is impossible on JS (a CAS, a static binary). Proceed:
+- **Capability:** it is impossible on JS (a CAS). Proceed:
   the cost of crossing the seam is a design input, not a decision input.
 - **Frontier:** the point is a foreign library. Price the seam:
   `tax ≈ 1 + prop + (fixed_µs + perNumber_ns × N/1000) / W`, where W is the
   µs of library work per crossing and N is the Numbers PureScript folds per
-  crossing. Measured fixed costs are about 1.7 µs on Go, 6.6 µs on Julia
-  and 8.0 µs on Python, plus well under 1 % of the call. A tax over 1.05
+  crossing. Measured fixed costs are about 6.6 µs on Julia and 3.3 µs on
+  Python (re-measured November 2026; it was 8.0), plus well under 1 % of
+  the call. A tax over 1.05
   means the seam is too fine-grained, not that the runtime is too slow.
 - **Neither:** stay on JS. Where the same source has been measured on
   another backend it was slower: hot numeric loops on Julia ran about 70×
@@ -99,7 +101,7 @@ harness fix and a performance win compete, fix the harness, then re-measure
 the win through it.
 
 - **The JavaScript backend is the reference.** The shared `Test.*` corpus
-  (identical in all three repos, FFI-free) is compiled once, run on JS and
+  (byte-identical in both repos, FFI-free) is compiled once, run on JS and
   on this backend, and diffed line for line, including the lines that are
   not `TEST` results. A line passes if it is byte-identical, or if it
   matches a ledger entry exactly.
@@ -108,11 +110,16 @@ the win through it.
   `test-suite/divergences.json`. Each entry records the JS value, this
   backend's value and a cause, and one judge (`test-suite/ledger.py`) serves
   every lane:
-  - **MISMATCH** when a value moves off its recorded one;
-  - **STALE** when an entry stops being needed.
+  - **MISMATCH** when a value, on either side, moves off its recorded one;
+  - **STALE** when an entry stops being needed, whichever side moved;
+  - **UNEXERCISED** when an entry's test did not run.
 
-  Causes include `INT32-WRAP` (JS wraps Int to 32 bits), `REM-ZERO`,
-  `ASTRAL` (UTF-16 code units against code points) and `STACK`.
+  All three fail the run. `ledger.py` is byte-identical in both repos and
+  has its own negative controls (`test-suite/test_ledger.py`), which the
+  gate runs first.
+
+  Causes include `INT32-WRAP` (JS wraps Int to 32 bits), `ASTRAL` (UTF-16
+  code units against code points) and `STACK`.
   The cause is a field, so no rule may depend on a test's name. Before X3
   the ledger was a bare list of names that passed whatever they printed.
   That is the hole X3 closed; don't reintroduce it.
@@ -142,10 +149,14 @@ the win through it.
   say why.
 - **Don't quote conformance figures from memory or from a README.** They
   move with the corpus. Run the gate and quote its output.
-- **Fix it in the family.** The three backends share a skeleton and a
-  corpus, so a bug in one is a question for the other two. In October 2026
-  the same wrong `div` for negative divisors turned up in all three. Fix the
-  backend itself, never shim around it in a program that uses it.
+- **Fix it in the family.** The backends share a skeleton, a corpus and a
+  judge, so a bug in one is a question for the other. In October 2026 the
+  same wrong `div` for negative divisors turned up in every member. In
+  December 2026 each backend's extra tests found bugs in the other within
+  a day: number formatting at ties in both, and reserved-word escaping and
+  `Ref.modify` in Jurist. So a new test goes into both corpora in the same
+  change. Fix the backend itself, never shim around it in a program that
+  uses it.
 
 ## How we work here
 
@@ -164,7 +175,7 @@ the win through it.
   - **`--repeat`**, with a NOISY label when runs disagree;
   - **first calls and start-up** (from October 2026): a first-call index
     against JS and start-up in ms, each with a tolerance per runtime,
-    strict on Julia and loose or not gated on Python and Go. The output
+    strict on Julia and loose or not gated on Python. The output
     says which numbers are not gated.
 
   A deliberate speed change re-records this machine's baseline

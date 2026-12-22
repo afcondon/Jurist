@@ -325,6 +325,13 @@ bin/demos.py petri-catlab    # one
 programs that judge the backend. How an entry is built, run and compared is
 one engine, `bin/lane.py`, which takes its table from the caller.
 
+Every lane compiles with `bin/purejl`, which is this checkout's build unless
+`PUREJL` names another binary, and prints which one it was:
+
+```bash
+PUREJL=/path/to/purejl bin/demos.py    # hold the examples to a release
+```
+
 ### An integrator written in PureScript — `examples/staged-integrator/`
 
 A Runge-Kutta integrator with events, written once in PureScript over

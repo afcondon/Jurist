@@ -62,6 +62,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+PUREJL = HERE.parent / "bin" / "purejl"  # which compiler; see there
 SCHEMA = "1"
 
 POLY = ["julia", "--project=julia-env", "-e",
@@ -79,10 +80,9 @@ FOREIGN_ORIGIN = ["julia", "--project=julia-env", "-e",
 
 def build():
     subprocess.run(["spago", "build", "--censor-stats"], cwd=HERE, check=True)
-    subprocess.run(
-        ["stack", "exec", "--stack-yaml", "../stack.yaml", "purejl", "--",
-         "output", "output-jl"],
-        cwd=HERE, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([str(PUREJL), "--which"], check=True, stdout=sys.stderr)
+    subprocess.run([str(PUREJL), "output", "output-jl"],
+                   cwd=HERE, check=True, stdout=subprocess.DEVNULL)
 
 
 def run(cmd, label):

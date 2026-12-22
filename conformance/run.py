@@ -18,7 +18,8 @@ Usage:
                                              # transcript. A deliberate act:
                                              # say why in the commit message.
 
-Prereqs on PATH: stack, spago, purs, julia, git, python3; and the network the
+Prereqs on PATH: stack (or PUREJL naming a built purejl; see bin/purejl),
+spago, purs, julia, git, python3; and the network the
 first time, for Glassbox's repository.
 """
 

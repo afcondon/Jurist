@@ -24,7 +24,8 @@ Usage:
                                  # commit message.
     bin/demos.py --list
 
-Prereqs on PATH: stack, purs, spago, julia, node, git, python3; for the BEAM
+Prereqs on PATH: stack (or PUREJL naming a built purejl; see bin/purejl),
+purs, spago, julia, node, git, python3; for the BEAM
 entries, Erlang, and `npm ci` in examples/numexpr-edsl/beam. The Julia
 packages come from each example's `julia-env/` (Project.toml and the
 committed Manifest.toml), installed on first use by `Pkg.instantiate()`.

@@ -18,6 +18,9 @@ not the other way round. A table in another repository imports this file from
 the checkout of Jurist it takes `purejl` from, by putting that checkout's
 `bin/` on PYTHONPATH; nothing here assumes the two are the same repository.
 
+Every run begins by saying which `purejl` it used: the binary the environment
+variable PUREJL names, or this checkout's own build (see bin/purejl).
+
 For each Julia entry it does what a README tells a reader to do:
 
     spago build
@@ -58,7 +61,9 @@ a NOT RUN fails too.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -71,6 +76,8 @@ from typing import Callable
 # The checkout of Jurist this engine is part of. Used for the compiler and for
 # nothing else: every other path comes from the lane.
 BACKEND = Path(__file__).resolve().parent.parent
+# Runs the compiler, and says which one it is: $PUREJL, or BACKEND's own build.
+PUREJL = BACKEND / "bin" / "purejl"
 
 NUMBER = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
 
@@ -355,6 +362,13 @@ def need(*tools: str) -> None:
             raise NotRun(f"`{tool}` is not on PATH")
 
 
+@functools.cache
+def which_compiler() -> tuple[bool, str]:
+    """Whether there is a purejl to run, and which it is, or why there is none."""
+    done = subprocess.run([str(PUREJL), "--which"], capture_output=True, text=True)
+    return done.returncode == 0, (done.stdout or done.stderr).strip()
+
+
 def run_node_module(module: str, cwd: Path, log: Path) -> str:
     """Run the `main` of one module of a workspace already built for Node."""
     return run(["node", "--input-type=module", "-e",
@@ -457,7 +471,10 @@ def check_entry(lane: Lane, entry: Entry, record: bool, logs: Path) -> list[str]
         if problems:
             raise Failed("\n".join(problems + lines))
         return lines
-    need("stack", "spago", "julia")
+    found, said = which_compiler()
+    if not found:
+        raise NotRun(said)
+    need("spago", "julia")
 
     julia = ["julia"]
     if entry.threads:
@@ -478,8 +495,7 @@ def check_entry(lane: Lane, entry: Entry, record: bool, logs: Path) -> list[str]
         shutil.rmtree(cwd / produced, ignore_errors=True)
         (cwd / produced).mkdir(parents=True)
     run(["spago", "build"], cwd, log)
-    run(["stack", "exec", "--stack-yaml", str(BACKEND / "stack.yaml"), "purejl", "--",
-         "output", "output-jl"], cwd, log)
+    run([str(PUREJL), "output", "output-jl"], cwd, log)
 
     checkout = ""
     if entry.source:
@@ -613,6 +629,12 @@ def main(lane: Lane) -> int:
         print("--record needs the entries named: it rewrites committed files", file=sys.stderr)
         return 2
     chosen = [by_name[n] for n in args.names] if args.names else lane.entries
+
+    # First, so that no transcript is ambiguous about what was tested.
+    found, said = which_compiler()
+    print(f"compiler: {said}\n", flush=True)
+    if not found and os.environ.get("PUREJL"):
+        return 2
 
     logs = lane.base / ".lane-logs"
     logs.mkdir(exist_ok=True)

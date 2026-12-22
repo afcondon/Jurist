@@ -28,8 +28,15 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-echo "==> building purejl (stack)"
-stack build
+# bin/purejl is the compiler every step below runs. PUREJL names a prebuilt
+# one, and then nothing is built and this gate vouches for that binary, not for
+# the sources here; the lines it prints say which.
+if [[ -z "${PUREJL:-}" ]]; then
+  echo "==> building purejl (stack)"
+  stack build
+fi
+echo "==> the compiler under test"
+bin/purejl --which
 
 # The representation canary and Glassbox's vectors. --strict: an entry that
 # does not run fails this gate, here as on CI.

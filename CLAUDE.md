@@ -280,6 +280,9 @@ separately**.
 
 **Commands:**
 - `stack build`
+- `bin/purejl`: the compiler every lane runs, and the one place that names it:
+  this checkout's build, or the binary `PUREJL` names. `bin/purejl --which`
+  says which, and every lane prints that first.
 - `bin/conformance.sh`: the gate; CI runs exactly this.
 - `cd test-suite && python3 run_tests.py`: the differential suite.
 - `cd perf && python3 run_perf.py` (`--repeat`, `--update-baseline`) and

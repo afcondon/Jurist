@@ -1,0 +1,62 @@
+#!/bin/sh
+# The purejl every lane in this repository runs, and the one place that says
+# which: the binary $PUREJL names, or, when it is unset, this checkout's own
+# build tree through stack.
+#
+#   bin/purejl output output-jl          run it, with purejl's own arguments
+#   bin/purejl --which                   say which compiler that is
+#   PUREJL=/path/to/purejl bin/demos.py  hold the examples to a release
+#
+# PUREJL is an absolute path, or a bare name to look up on PATH. A relative
+# path is refused, because every lane runs this from another directory.
+root="$(cd "$(dirname "$0")/.." && pwd)" || exit 2
+
+fail() { echo "bin/purejl: $*" >&2; exit 2; }
+
+if [ -n "${PUREJL:-}" ]; then
+  case "$PUREJL" in
+    /*) ;;
+    */*) fail "PUREJL=$PUREJL is a relative path; give an absolute one" ;;
+  esac
+  binary="$(command -v "$PUREJL")" || fail "PUREJL=$PUREJL is not a program"
+elif [ "${1:-}" != "--which" ]; then
+  exec stack exec --stack-yaml "$root/stack.yaml" purejl -- "$@"
+fi
+
+[ "${1:-}" = "--which" ] || exec "$binary" "$@"
+
+# --which. A binary cannot say what commit it was built from, so for the build
+# tree that is worked out: stack says whether the build is up to date with the
+# sources, and git whether the sources are the commit's.
+if [ -n "${PUREJL:-}" ]; then
+  origin="named by PUREJL"
+else
+  command -v stack >/dev/null || fail "\`stack\` is not on PATH, and PUREJL is not set"
+  binary="$(stack exec --stack-yaml "$root/stack.yaml" -- which purejl 2>/dev/null)"
+  case "$binary" in
+    "$root"/.stack-work/*) ;;
+    *) fail "not built in this checkout; run \`stack build\`, or set PUREJL" ;;
+  esac
+  commit="$(git -C "$root" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+  inputs="src app package.yaml purescript-julia.cabal stack.yaml stack.yaml.lock"
+  plan="$(stack build --stack-yaml "$root/stack.yaml" --dry-run 2>&1)"
+  if echo "$plan" | grep -q "Would build"; then
+    origin="this checkout's build tree, OUT OF DATE with its sources: run \`stack build\`"
+  elif ! echo "$plan" | grep -q "Nothing to build"; then
+    origin="this checkout's build tree; stack did not say whether it is up to date"
+  elif [ -n "$(cd "$root" && git status --porcelain -- $inputs 2>/dev/null)" ]; then
+    origin="this checkout's build tree, at commit $commit with uncommitted changes"
+  else
+    origin="this checkout's build tree, at commit $commit"
+  fi
+fi
+digest="$({ sha256sum "$binary" 2>/dev/null || shasum -a 256 "$binary"; } | cut -c1-12)"
+version="$("$binary" --version)" || fail "\`$binary --version\` failed"
+echo "$(echo "$version" | head -n 1), sha256 $digest"
+echo "  $binary"
+echo "  $origin"
+if [ -z "${PUREJL:-}" ]; then
+  # Only for this checkout: the corpus here says nothing about another binary.
+  package_set="$(sed -n 's/^ *registry: *//p' "$root/test-suite/spago.yaml")"
+  echo "  its shims are held to package set $package_set (test-suite/spago.yaml)"
+fi

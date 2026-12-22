@@ -35,9 +35,10 @@ mods=(${(f)"$(cd "$SUITE/src/Test" && ls *.purs | sed 's/\.purs$//' | grep -v '^
 
 if [[ "$1" != "--skip-purejl" ]]; then
   echo "==> building purejl (the oracle lane supplies the runtime + foreigns)"
-  (cd "$HERE/.." && stack build 2>&1 | tail -3)
+  [[ -n "$PUREJL" ]] || (cd "$HERE/.." && stack build 2>&1 | tail -3)
+  "$HERE/../bin/purejl" --which
   echo "==> purejl -> $BASE"
-  (cd "$SUITE" && stack exec --stack-yaml ../stack.yaml purejl -- output output-jl >/dev/null)
+  (cd "$SUITE" && ../bin/purejl output output-jl >/dev/null)
 fi
 
 echo "==> building backend-jl"

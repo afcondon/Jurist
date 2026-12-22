@@ -116,6 +116,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+PUREJL = HERE.parent / "bin" / "purejl"  # which compiler; see there
 BASELINES = HERE / "baselines"
 
 SCHEMA = "1"
@@ -293,8 +294,8 @@ def build():
         sys.exit(f"purs compile failed ({r.returncode})")
 
     print("• purejl output -> output-jl...", file=sys.stderr)
-    r = sh(["stack", "exec", "--stack-yaml", "../stack.yaml", "purejl", "--",
-            "output", "output-jl"])
+    subprocess.run([str(PUREJL), "--which"], stdout=sys.stderr)
+    r = sh([str(PUREJL), "output", "output-jl"])
     if r.returncode != 0:
         sys.stderr.write(r.stdout + r.stderr)
         sys.exit(f"purejl failed ({r.returncode})")

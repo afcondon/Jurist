@@ -3,8 +3,10 @@
 module Main where
 
 import Prelude
+import Data.Version (showVersion)
 import System.Environment (getArgs)
 import Language.PureScript.Julia.Make (compile, CompileOptions(..))
+import Paths_purescript_julia (version)
 
 main :: IO ()
 main = do
@@ -54,7 +56,7 @@ printHelp = do
 
 printVersion :: IO ()
 printVersion = do
-  putStrLn "purejl 0.0.1"
+  putStrLn ("purejl " <> showVersion version)
   putStrLn "PureScript to Julia compiler"
   putStrLn ""
   putStrLn "Supports PureScript 0.15.x"

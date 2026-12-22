@@ -574,6 +574,8 @@ generateRuntime dir = TIO.writeFile (dir </> "purejl_runtime.jl") $ T.unlines
   , "    neg ? \"-\" * body : body"
   , "end"
   , ""
+  -- Translated from the $runtime_lazy helper purs generates for JS
+  -- (Language.PureScript.CodeGen.JS); notice in THIRD-PARTY-NOTICES.md.
   , "# Lazy initialization wrapper for mutually recursive top-level bindings."
   , "# state: 0 = uninitialized, 1 = initializing, 2 = done"
   , "function _runtime_lazy(name, module_name, init)"

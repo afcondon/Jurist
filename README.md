@@ -356,3 +356,9 @@ writes it, computed by `integratePure` on Node, and the lane holds
 Julia) are figures from a June 2026 run typed into the page. Design note:
 `docs/jurist-demos-site.md`. The site deploys to GitHub Pages
 (`.github/workflows/pages.yml`).
+
+## Licence
+
+MIT: see [`LICENSE`](./LICENSE). Code and text taken or adapted from other
+projects, with their notices, is listed in
+[`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md).

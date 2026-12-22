@@ -95,7 +95,7 @@ how a top-level function now enters it from its saturated method.
 The function-call-per-iteration shape is deliberate: closures created in
 the loop body capture per-iteration bindings (in-place param mutation
 would box and share them). Applies at top level and to local `go` loops.
-The corpus exercises it at 10⁶ depth; no gate runs it deeper.
+The corpus exercises it at 10⁷ depth (`Test.DeepTailCalls`).
 
 ### Known v1 limitations
 
@@ -241,7 +241,7 @@ empty patterns and out-of-range indices), Int and Number semantics
 `Number.prototype.toString` formatting** including the 1e21 and 1e-7
 notation boundaries), typeclass dictionary dispatch, Effect and ST
 combinators, `Data.Function.Uncurried` round-trips, and recursion
-(trampolined TCO at 10⁶ depth, closure capture inside loops, MonadRec).
+(trampolined TCO at 10⁷ depth, closure capture inside loops, MonadRec).
 
 The deliberate divergences live in `test-suite/divergences.json`, the
 ledger. Each entry records the JS value, this backend's value and a cause,
@@ -256,6 +256,11 @@ three fail the run. The causes are:
   agree on text in the Basic Multilingual Plane.
 - `STACK`: JS captures a stack when an `Error` is constructed; Julia has one
   only once an exception is raised.
+- `RECORD-ORDER`: a record coerced to a `Foreign.Object` shows its fields as
+  written on JS and in label order here.
+- `NAN-ORD-SPECIALISED`: the optimizer lane only. A comparison with NaN through
+  an `Ord` dictionary gives IEEE's answer where the optimizer has specialised
+  the call, and JS the dictionary's.
 
 ### And against the compiler's own test suite
 

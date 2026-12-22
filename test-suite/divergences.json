@@ -5,7 +5,9 @@
  "causes": {
   "INT32-WRAP": "JS wraps every Int operation to int32 (`|0`); this backend runs wider integer arithmetic, so the JS values are the OVERFLOWED ones. `topInt`/`bottomInt` are foreign imports copied from JS while the arithmetic underneath is wider; Gate C9 / review X8 settles it.",
   "ASTRAL": "JS counts UTF-16 code units; this backend counts codepoints. Identical for BMP text.",
-  "STACK": "JS captures a stack when an Error is constructed; this runtime has one only once an exception is raised (or, on Go, while panicking). `Maybe` is the honest type."
+  "STACK": "JS captures a stack when an Error is constructed; this runtime has one only once an exception is raised (or, on Go, while panicking). `Maybe` is the honest type.",
+  "RECORD-ORDER": "A record coerced to a Foreign.Object (`fromHomogeneous`) shows its fields. JS shows them in the order they were written and, after a record update, in the order the compiler's JS happens to rebuild the record. A record here holds its fields in label order (ADR-0012), so they come out sorted. Only `fromHomogeneous` and foreign code can see it (ADR-0011).",
+  "NAN-ORD-SPECIALISED": "`a > b` at a concrete Number is IEEE's comparison, false for NaN; through an `Ord` dictionary it is derived from `compare`, which answers GT for NaN, so it is true. Which of the two a call site gets depends on whether the compiler knew the dictionary there. purs knows it only where the type is concrete in the source. purescript-backend-optimizer inlines small functions first and so knows it in more places, and gives the IEEE answer where JS gives the dictionary's. The oracle lane follows purs exactly; only the optimizer lane differs. Not ours to change: the rewrite is the optimizer's (Semantics/Foreign.purs)."
  },
  "entries": [
   {
@@ -112,6 +114,30 @@
    "cause": "STACK",
    "js": "true",
    "backend": "false"
+  },
+  {
+   "module": "Test.ForeignObjects",
+   "test": "RECORD-ORDER-fromHomogeneous-after-update",
+   "cause": "RECORD-ORDER",
+   "js": "[\"mango\",\"zebra\",\"apple\"]",
+   "backend": "[\"apple\",\"mango\",\"zebra\"]"
+  },
+  {
+   "module": "Test.ForeignObjects",
+   "test": "obj-fromHomogeneous-written-order",
+   "cause": "RECORD-ORDER",
+   "js": "[\"zebra\",\"apple\",\"mango\"]",
+   "backend": "[\"apple\",\"mango\",\"zebra\"]"
+  },
+  {
+   "module": "Test.Numbers",
+   "test": "nan-through-ord-dictionary",
+   "cause": "NAN-ORD-SPECIALISED",
+   "js": "[true,false,true,false]",
+   "backend": "[true,false,true,false]",
+   "lanes": {
+    "backend-jl": "[false,false,false,false]"
+   }
   },
   {
    "module": "Test.Recursion",

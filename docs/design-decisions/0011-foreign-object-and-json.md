@@ -74,9 +74,9 @@ the JS backend line for line.
   **sorted**. JS would give the order the fields were written in. The result
   is deterministic and it is not the JS order. Closing this means making
   records ordered too, which is a change to 0001 with a cost on every record
-  access; it is not taken here. Nothing in the corpus can reach it without
+  access; it is not taken here. ~~Nothing in the corpus can reach it without
   `unsafeCoerce`, so it has no ledger entry, and that absence is itself a
-  thing this record states.
+  thing this record states.~~ _(Wrong: see the last note.)_
 - **`k in m` on JS also sees inherited properties**, so
   `Foreign.Object.member "toString" empty` is `true` on JS. Here it is
   `false`. This is a JS accident and is not reproduced.
@@ -137,3 +137,11 @@ as a `Dict{String,Any}`, as before. `examples/repr-canary` pins it
 > program that holds Glassbox's vectors is `conformance/glassbox`, both moved
 > out of `examples/`. Neither changed. `conformance/run.py` runs them, inside
 > `bin/conformance.sh`.
+
+> **Note, 2026-12-22 (later). Record order can be reached without
+> `unsafeCoerce`, and has ledger entries now.** The coercion is inside
+> `fromHomogeneous`, which any foreign-free program may call. Two tests in
+> `Test.ForeignObjects`, brought from Pythia, do, and the ledger holds both
+> values under the cause `RECORD-ORDER`. A third, whose fields include array
+> indices, agrees with JS only because its one other field cannot be out of
+> order.

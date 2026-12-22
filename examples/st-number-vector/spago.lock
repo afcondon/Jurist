@@ -5,7 +5,6 @@
         "path": "./",
         "core": {
           "dependencies": [
-            "arrays",
             "console",
             "effect",
             "maybe",
@@ -719,27 +718,6 @@
     "extra_packages": {}
   },
   "packages": {
-    "arrays": {
-      "type": "registry",
-      "version": "7.3.1",
-      "integrity": "sha256-UMLGsydpw2F4n++tqeR0vf+3UxmNKU33FVqGCuklXFE=",
-      "dependencies": [
-        "bifunctors",
-        "control",
-        "foldable-traversable",
-        "functions",
-        "maybe",
-        "nonempty",
-        "partial",
-        "prelude",
-        "safe-coerce",
-        "st",
-        "tailrec",
-        "tuples",
-        "unfoldable",
-        "unsafe-coerce"
-      ]
-    },
     "bifunctors": {
       "type": "registry",
       "version": "6.1.1",
@@ -771,18 +749,6 @@
         "prelude"
       ]
     },
-    "contravariant": {
-      "type": "registry",
-      "version": "6.0.1",
-      "integrity": "sha256-V1ZZmfEXAZ6McPXS/8kdnmJyAT0OP7s8QLzm23HoDJQ=",
-      "dependencies": [
-        "const",
-        "either",
-        "newtype",
-        "prelude",
-        "tuples"
-      ]
-    },
     "control": {
       "type": "registry",
       "version": "6.0.1",
@@ -790,18 +756,6 @@
       "dependencies": [
         "newtype",
         "prelude"
-      ]
-    },
-    "distributive": {
-      "type": "registry",
-      "version": "6.0.1",
-      "integrity": "sha256-9mJywvlJN18dnmGQHuimnL4EeB1FzHrINgps4OQpgyk=",
-      "dependencies": [
-        "identity",
-        "newtype",
-        "prelude",
-        "tuples",
-        "type-equality"
       ]
     },
     "effect": {
@@ -821,60 +775,6 @@
         "invariant",
         "maybe",
         "prelude"
-      ]
-    },
-    "exists": {
-      "type": "registry",
-      "version": "6.0.1",
-      "integrity": "sha256-E5X/LtEgT5kZGlD8Tm4Q2Y1d2GHECI4zQy+KXyfCy90=",
-      "dependencies": [
-        "unsafe-coerce"
-      ]
-    },
-    "foldable-traversable": {
-      "type": "registry",
-      "version": "6.0.1",
-      "integrity": "sha256-Lk7qqAwIyset85SPw/dXnO6nUCEfOm+JWz7ifu3py8s=",
-      "dependencies": [
-        "bifunctors",
-        "const",
-        "control",
-        "either",
-        "functors",
-        "identity",
-        "maybe",
-        "newtype",
-        "orders",
-        "prelude",
-        "tuples"
-      ]
-    },
-    "functions": {
-      "type": "registry",
-      "version": "6.0.1",
-      "integrity": "sha256-AjVdvQ5unhbkabhB+ux6t7fjdmV43xborNNTRiHdIcU=",
-      "dependencies": [
-        "prelude"
-      ]
-    },
-    "functors": {
-      "type": "registry",
-      "version": "5.0.1",
-      "integrity": "sha256-rz/j3JeMvZ28ThSGfvxd3CIHwey6E50v4Y04mXBvH4M=",
-      "dependencies": [
-        "bifunctors",
-        "const",
-        "contravariant",
-        "control",
-        "distributive",
-        "either",
-        "invariant",
-        "maybe",
-        "newtype",
-        "prelude",
-        "profunctor",
-        "tuples",
-        "unsafe-coerce"
       ]
     },
     "identity": {
@@ -917,28 +817,6 @@
         "safe-coerce"
       ]
     },
-    "nonempty": {
-      "type": "registry",
-      "version": "7.0.1",
-      "integrity": "sha256-CrZbUHcjQ/+s5EIYh2wv6nASnRcVo4KM+2qsf2TmDhg=",
-      "dependencies": [
-        "control",
-        "foldable-traversable",
-        "maybe",
-        "prelude",
-        "tuples",
-        "unfoldable"
-      ]
-    },
-    "orders": {
-      "type": "registry",
-      "version": "6.0.1",
-      "integrity": "sha256-sVJ+CN67gHhWeqlKvMFH3pi2aepmC2gflZ8GFiN1pSE=",
-      "dependencies": [
-        "newtype",
-        "prelude"
-      ]
-    },
     "partial": {
       "type": "registry",
       "version": "4.0.1",
@@ -950,21 +828,6 @@
       "version": "6.0.3",
       "integrity": "sha256-tb47YmbR/2YKyzLqgE+s5Ilz9LBOwpUA3/zse7sJahU=",
       "dependencies": []
-    },
-    "profunctor": {
-      "type": "registry",
-      "version": "6.0.2",
-      "integrity": "sha256-0MW16E/bWx94zNQGS7iLnU8M/EN+zfugrlqOr3coiWM=",
-      "dependencies": [
-        "control",
-        "distributive",
-        "either",
-        "exists",
-        "invariant",
-        "newtype",
-        "prelude",
-        "tuples"
-      ]
     },
     "refs": {
       "type": "registry",
@@ -1018,24 +881,6 @@
         "control",
         "invariant",
         "prelude"
-      ]
-    },
-    "type-equality": {
-      "type": "registry",
-      "version": "4.0.2",
-      "integrity": "sha256-EECg/GFeU/SlM3ZVVj9aaSk/YSOpvb2l/rXjxtHs+dY=",
-      "dependencies": []
-    },
-    "unfoldable": {
-      "type": "registry",
-      "version": "6.0.1",
-      "integrity": "sha256-rsF4tKaJi8zvCFtoO4qw9uLrc6fzbSY+8KmiHx6CF7Q=",
-      "dependencies": [
-        "foldable-traversable",
-        "maybe",
-        "partial",
-        "prelude",
-        "tuples"
       ]
     },
     "unsafe-coerce": {

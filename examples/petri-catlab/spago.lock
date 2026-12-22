@@ -10,13 +10,11 @@
             "console",
             "effect",
             "foldable-traversable",
-            "maybe",
             "numbers",
             "petri-core",
             "petri-julia",
             "prelude",
-            "strings",
-            "tuples"
+            "strings"
           ]
         },
         "test": {

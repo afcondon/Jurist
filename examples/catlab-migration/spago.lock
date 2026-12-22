@@ -14,8 +14,7 @@
             "migration-core",
             "migration-julia",
             "prelude",
-            "strings",
-            "tuples"
+            "strings"
           ]
         },
         "test": {
@@ -25,9 +24,7 @@
       "migration-core": {
         "path": "core",
         "core": {
-          "dependencies": [
-            "prelude"
-          ]
+          "dependencies": []
         },
         "test": {
           "dependencies": []

@@ -14,8 +14,7 @@
             "pattern-core",
             "pattern-julia",
             "prelude",
-            "strings",
-            "tuples"
+            "strings"
           ]
         },
         "test": {
@@ -25,9 +24,7 @@
       "pattern-core": {
         "path": "core",
         "core": {
-          "dependencies": [
-            "prelude"
-          ]
+          "dependencies": []
         },
         "test": {
           "dependencies": []

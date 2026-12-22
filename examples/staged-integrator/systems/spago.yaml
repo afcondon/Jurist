@@ -8,8 +8,6 @@ package:
     - prelude
     - arrays
     - integers
-    - maybe
-    - numbers
     - tuples
     - numexpr-core
     - numexpr-interpreter

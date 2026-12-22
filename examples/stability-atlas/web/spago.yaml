@@ -13,7 +13,6 @@ package:
     - arrays
     - either
     - maybe
-    - tuples
     - integers
     - numbers
     - foreign

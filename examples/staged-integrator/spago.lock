@@ -28,8 +28,6 @@
             "arrays",
             "atlas-core",
             "integers",
-            "maybe",
-            "numbers",
             "numexpr-core",
             "numexpr-interpreter",
             "prelude",

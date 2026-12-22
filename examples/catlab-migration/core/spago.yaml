@@ -7,5 +7,4 @@ package:
     backend — the Julia denotation (Catlab, in ../julia) computes
     from it; the portable denotation (examples/catlab-portable) answers
     Deferred (ADR-0007).
-  dependencies:
-    - prelude
+  dependencies: []

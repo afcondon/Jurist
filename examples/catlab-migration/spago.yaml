@@ -15,7 +15,6 @@ package:
     - console
     - arrays
     - maybe
-    - tuples
     - strings
     - foldable-traversable
 workspace:

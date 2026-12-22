@@ -8,14 +8,11 @@ package:
   dependencies:
     - aff
     - arrays
-    - console
     - effect
     - foldable-traversable
     - halogen
     - hylograph-selection
-    - integers
     - maybe
-    - numbers
     - prelude
     - tuples
   bundle:

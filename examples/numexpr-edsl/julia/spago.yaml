@@ -13,9 +13,7 @@ package:
     - console
     - arrays
     - integers
-    - numbers
     - maybe
-    - record
     - tuples
     - strings
     - foldable-traversable

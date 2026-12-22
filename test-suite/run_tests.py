@@ -12,8 +12,8 @@ A test passes when the JS backend (the reference semantics) and the
 Julia backend print byte-identical values, or when the line matches an
 entry in the ledger (divergences.json) exactly: both the JS value and this
 backend's value must be the recorded ones. A ledgered value that moves is a
-MISMATCH and an entry that is no longer needed is STALE; both fail the run.
-ledger.py is the judge.
+MISMATCH, an entry that is no longer needed is STALE, and an entry whose test
+did not run is UNEXERCISED; all three fail the run. ledger.py is the judge.
 
 Usage:
     cd test-suite
@@ -144,6 +144,7 @@ def main():
     total = passed = known = 0
     bad = []
     errors = []
+    judged = []
 
     for mod in modules:
         js_out, js_err = run_js(mod)
@@ -153,6 +154,7 @@ def main():
             print(f"{mod}: ERROR {js_err or jl_err}", file=sys.stderr)
             continue
         v = LEDGER.judge(mod, js_out, jl_out)
+        judged.append(mod)
         for line in v.lines("julia"):
             print(line, file=sys.stderr)
         total += v.total
@@ -162,17 +164,20 @@ def main():
             bad.append(mod)
         print(f"{mod}: {v.identical} identical, {len(v.known)} ledgered, "
               f"{len(v.fail) + len(v.mismatch)} fail"
-              + (f", {len(v.stale)} stale" if v.stale else ""), file=sys.stderr)
+              + (f", {len(v.stale)} stale" if v.stale else "")
+              + (f", {len(v.unexercised)} unexercised" if v.unexercised else ""),
+              file=sys.stderr)
 
-    # Only a full run can say an entry's module has left the corpus.
-    if not args.filter:
-        for m, t in LEDGER.unvisited(TEST_MODULES):
-            bad.append(m)
-            print(f"  STALE     {m}/{t}: module is not in the corpus"
-                  f" — remove it from divergences.json", file=sys.stderr)
+    # Every entry must have been exercised. A filtered run answers only for the
+    # modules it selected, so entries outside the filter are not its business.
+    within = set(modules) if args.filter else None
+    for m, t in LEDGER.unexercised(judged, within):
+        bad.append(m)
+        print(ledger.unexercised_line(m, t, "its module was not judged in this run"),
+              file=sys.stderr)
 
     print(f"\n{passed}/{total} identical, {known} known divergences "
-          f"(values checked), {len(bad)} modules failing, "
+          f"(values checked), {len(set(bad))} modules failing, "
           f"{len(errors)} module errors", file=sys.stderr)
     sys.exit(0 if not bad and not errors else 1)
 

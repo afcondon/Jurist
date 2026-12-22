@@ -59,6 +59,15 @@ run each module on Node **and** on Julia (via `purejl`), and diff every
 >   ledger have both grown since. The current figure is whatever
 >   `bin/conformance.sh` prints, and no document should quote one.
 
+> **Note, 2026-12-22.** STALE above was raised only when *this backend's* value
+> moved to meet JavaScript's. `integers` 6.0.2 moved the reference to meet
+> ours (`Int.rem 1 0`: `NaN` became `0`), and the entry, cause `REM-ZERO`, sat
+> in the ledger unreported with a JS value JS no longer printed. The judge now
+> compares both sides with the recorded values, and every entry has to be
+> exercised by the run: identical on both sides is STALE whichever side moved,
+> and an entry whose test did not run is UNEXERCISED. Both fail. The entry and
+> its cause are gone, because the divergence is.
+
 ## Alternatives considered
 
 - **Port `purs`'s own test corpus as the conformance kit.** A strong future

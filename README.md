@@ -165,7 +165,10 @@ Shims for the core libraries are generated automatically. A project's own
 shim sits beside its `.purs` file, as `Foo.jl` next to `Foo.purs`, the way
 purs finds a co-located `Foo.js`. An `ffi-jl/` directory next to
 `spago.yaml` is the older layout and still works as a fallback. User shims
-win over the built-ins.
+win over the built-ins, core modules included
+([ADR-0002](docs/design-decisions/0002-ffi-shim-doctrine.md)). Why the core shims
+are in the compiler and not in forked libraries:
+[ADR-0013](docs/design-decisions/0013-core-foreigns-in-the-backend.md).
 
 Conventions (mirroring the JS foreign modules):
 

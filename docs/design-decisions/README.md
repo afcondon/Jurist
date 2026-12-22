@@ -64,6 +64,8 @@ place:
 | 0010 | [Saturated calls and the purs inliner set](0010-saturated-calls-and-inliner.md) | Accepted (2026-10-27; supersedes 0001's "uncurried rejected" in part) |
 | 0011 | [`Foreign.Object` is an ordered object, and JSON is the backend's own](0011-foreign-object-and-json.md) | Accepted (2026-11-19) |
 | 0012 | [Records are `PSRecord`, a NamedTuple Julia can see through](0012-records-as-named-tuples.md) | Accepted (2026-11-27; supersedes 0001's record and dictionary rows) |
+| 0013 | [Core-library foreigns live in the backend, not in forked libraries](0013-core-foreigns-in-the-backend.md) | Accepted (backfill; true since 2026-06-05) |
+| 0014 | [A library cannot yet declare the Julia packages it needs](0014-declaring-julia-packages.md) | Proposed (an open problem; nothing is decided) |
 
 ## Scope
 
@@ -89,6 +91,7 @@ The authoritative, up-to-date status lives in the repo
 [`README.md`](../../README.md); these records capture *why* the backend is
 shaped the way it is. Not yet decided, or decided and not built: a real
 `Data.String.Regex`, mutual recursion in `purejl` (`backend-jl` has it,
-[0009](0009-two-implementations.md)), and same-seed differential fuzzing
-([0008](0008-differential-fuzzing.md)). They will get records, or have theirs
+[0009](0009-two-implementations.md)), same-seed differential fuzzing
+([0008](0008-differential-fuzzing.md)), and how a library declares its Julia
+packages ([0014](0014-declaring-julia-packages.md)). They will get records, or have theirs
 updated, as they are settled.

@@ -346,7 +346,8 @@ them in its description.
 
 > **Correction (2026-12-22).** "The library's `spago.yaml` lists them" holds
 > for seven of the eight binding libraries. `numexpr-staging` needs
-> RuntimeGeneratedFunctions and its description does not say so.
+> RuntimeGeneratedFunctions and its description does not say so. The gap has
+> its own record, [0014](0014-declaring-julia-packages.md).
 
 ## Addendum (2026-12-22): what the sections above say that has moved
 
@@ -370,7 +371,9 @@ them in its description.
   description compiled through `numexpr-staging`. The June comparisons above
   were against the old one.
 - **`catlab-portable`** is one source package with a `node` and a `beam`
-  workspace over it, both in the demo lane.
+  workspace over it, both in the demo lane. There `odeLaws` now answers
+  `Computed`, because the laws are read off the net in plain PureScript; the other
+  verbs still answer `Deferred`.
 - **`viz`** is on package set 87.4.0, not 77.5.0.
 
 ## Addendum (2026-12-22): which of these libraries the registry can take

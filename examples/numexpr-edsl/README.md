@@ -212,6 +212,11 @@ Expected: `maxZ (pure-PS RK4, on BEAM): 4.78339540885981975293e+01` — the *sam
 IEEE-754 double as the Node run (Lorenz's RHS is pure +,−,×, so the three pure
 runtimes agree bit-for-bit), in the chaotic envelope.
 
+The demo lane runs this workspace and `node/` and holds each to its
+`expected-output.txt`: `bin/demos.py numexpr-edsl-node numexpr-edsl-beam`.
+Erlang and JavaScript write a double differently, so the lane also parses
+every number the BEAM printed and requires the same double as Node's.
+
 ## Build & run — Julia (all four increments)
 
 The Julia increments run under a **dedicated environment** in `julia/julia-env/`

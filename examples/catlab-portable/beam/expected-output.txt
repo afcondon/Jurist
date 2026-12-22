@@ -1,0 +1,4 @@
+== the Catlab verb surface: same descriptions, this runtime's answers ==
+odeLaws sir:               \frac{dS}{dt} = - \mathrm{inf} \, I \, S   \frac{dI}{dt} = \mathrm{inf} \, I \, S - \mathrm{rec} \, I   \frac{dR}{dt} = \mathrm{rec} \, I
+matches depGraph circular: deferred — every monic match of “Circular dependency” (a → b → c → a) in a graph of 8 nodes — Catlab homomorphism search, on the Julia runtime
+moduleGraph codeGraph:     deferred — Δ migration of 13 calls along in_mod onto 4 modules — Catlab ACSets, on the Julia runtime

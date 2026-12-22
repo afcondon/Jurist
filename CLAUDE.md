@@ -290,7 +290,10 @@ separately**.
   and holds the data file it writes to the committed copy the site draws
   from, exactly or within a stated tolerance; `examples/glassbox`
   regenerates Glassbox's conformance vectors on Julia and must match them
-  byte for byte. CI runs it with `--strict`. `--record NAME` rewrites a
+  byte for byte. Two examples also run on Node and on the BEAM
+  (`numexpr-edsl-node`, `-beam`, and `catlab-portable`'s pair), where the
+  BEAM's numbers must be the same doubles as Node's; that needs Erlang on
+  PATH and `npm ci` in `examples/numexpr-edsl/beam`. CI runs it with `--strict`. `--record NAME` rewrites a
   committed copy, which is a deliberate act: say why in the commit message.
   Until this lane existed nothing gated the examples, and a review found
   claims on the site the code did not support. An example with no entry in

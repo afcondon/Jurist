@@ -79,17 +79,12 @@ BACKENDS = [
 ]
 
 # Where to find the resolved package sources — the universe of modules the
-# corpora actually depend on. The UNION of all three, not the first one found:
-# the backends' test suites do not depend on the same packages, and scanning
-# only one hides exactly the gaps this index exists to surface. (Gnomon's
-# Test.Transformers failed on missing Effect.Exception foreigns while an
-# index built from Pythia's set alone reported it 100% covered, because
-# `exceptions` was not in Pythia's closure at all.)
-PACKAGE_SOURCE_CANDIDATES = [
-    "purescript-python/test-suite/.spago/p",
-    "purescript-julia/test-suite/.spago/p",
-    "purescript-go/test-suite/.spago/p",
-]
+# corpus actually depends on. Jurist and Pythia are held to one corpus, the
+# conformance kit's, so one checkout of the kit has them all: this one's.
+# Gnomon keeps its own, and the UNION is scanned, because a set that leaves a
+# package out hides exactly the gaps this index exists to surface.
+KIT_PACKAGES = Path(__file__).resolve().parent.parent / ".conformance-kit/corpus/.spago/p"
+SIBLING_PACKAGES = ["purescript-go/test-suite/.spago/p"]
 
 # Observed divergences, mapped from the corpora's KNOWN_DIVERGENCES to the
 # library module responsible. Hand-maintained because the corpus keys cases by
@@ -467,11 +462,11 @@ def main() -> int:
                     help="write markdown here instead of stdout")
     args = ap.parse_args()
 
-    pkg_roots = [args.root / c for c in PACKAGE_SOURCE_CANDIDATES
-                 if (args.root / c).is_dir()]
+    pkg_roots = [p for p in [KIT_PACKAGES, *(args.root / c for c in SIBLING_PACKAGES)]
+                 if p.is_dir()]
     if not pkg_roots:
-        print("error: no resolved package set found. Run `spago build` in a "
-              "backend's test-suite first, so .spago/p is populated.",
+        print("error: no resolved package set found. Run `$(bin/kit)/"
+              "corpus/compile.py --sources` first, so .spago/p is populated.",
               file=sys.stderr)
         return 1
 

@@ -55,10 +55,9 @@ conformance/*/output/
 conformance/*/output-jl/
 conformance/*/.spago/
 
-# test-suite
-test-suite/output/
-test-suite/output-jl/
-test-suite/.spago/
+# test-suite: what its lanes build, and the kit they are judged by (bin/kit)
+test-suite/.conformance/
+.conformance-kit/
 
 # perf (the performance canary) — same shape as test-suite
 perf/output/

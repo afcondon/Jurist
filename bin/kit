@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# The conformance kit this repository is held to: the corpus, the reference and
+# the judge, at the commit in bin/kit-pin. Prints the path of a checkout of it.
+#
+#   python3 "$(bin/kit)/judge/run.py" --adapter test-suite/adapter.toml
+#
+# The checkout is this repository's own (.conformance-kit/, ignored by git) and
+# not a sibling, because another backend may be at another pin on the same day.
+# It is fetched when it is missing or at another commit. One that somebody has
+# changed is refused, not reset: the change may be all there is of it.
+#
+#   KIT=/path/to/kit bin/conformance.sh     run against a kit being worked on
+#
+# KIT is an absolute path and is taken as it is, whatever its commit. The
+# judge's last line says which commit that was and whether it had uncommitted
+# changes, and a run like that vouches for nothing here.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+fail() { echo "bin/kit: $*" >&2; exit 1; }
+
+if [[ -n "${KIT:-}" ]]; then
+  [[ "$KIT" == /* && -f "$KIT/judge/run.py" ]] || fail "KIT=$KIT is not the absolute path of a kit"
+  echo "bin/kit: KIT is set; NOT the pinned kit" >&2
+  echo "$KIT"
+  exit 0
+fi
+
+# Line 1 is the commit, as in bin/optimizer-pin; line 2 is where to get it.
+{ read -r pin; read -r url; } < "$root/bin/kit-pin"
+[[ "$pin" =~ ^[0-9a-f]{40}$ ]] || fail "the pin is a full commit, not '$pin'"
+kit="$root/.conformance-kit"
+# The kit is public, so a question about a password is an error, not a wait.
+export GIT_TERMINAL_PROMPT=0
+
+# No index: a clone that never got as far as a checkout, so nobody's work.
+if [[ ! -f "$kit/.git/index" ]]; then
+  rm -rf "$kit"
+  git clone --quiet --no-checkout "$url" "$kit" >&2 || fail "could not clone $url"
+elif [[ -n "$(git -C "$kit" status --porcelain)" ]]; then
+  fail "$kit has uncommitted changes; use KIT= to run against them, or remove them"
+fi
+if [[ ! -f "$kit/kit.json" || "$(git -C "$kit" rev-parse HEAD)" != "$pin" ]]; then
+  if ! git -C "$kit" cat-file -e "$pin^{commit}" 2>/dev/null; then
+    git -C "$kit" fetch --quiet "$url" '+refs/heads/*:refs/remotes/origin/*' >&2 \
+      || fail "could not fetch $url"
+    git -C "$kit" cat-file -e "$pin^{commit}" 2>/dev/null \
+      || fail "$url has no commit $pin on any branch (bin/kit-pin)"
+  fi
+  git -C "$kit" -c advice.detachedHead=false checkout --quiet "$pin" >&2 \
+    || fail "could not check out $pin in $kit"
+fi
+echo "$kit"

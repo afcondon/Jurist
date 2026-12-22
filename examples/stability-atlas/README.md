@@ -31,7 +31,8 @@ native/       two Julia reference implementations, and what they measured
 ```
 
 `core/` has no foreign code of its own (it depends on `numexpr-core`, whose
-only foreign imports are six math functions), on purpose: that is what makes `parity-node` free, and it
+only foreign imports are six math functions, and on `numexpr-interpreter`,
+which has none), on purpose: that is what makes `parity-node` free, and it
 is why the browser can re-run the service's exact physics for the honesty
 meter.
 
@@ -54,7 +55,7 @@ Registered in Bosun as Jurist #219: service on 3210, frontend on 3211.
 
 In PureScript, once. `core/src/Atlas/Survival.purs` describes the physics: the
 rates of change, the initial conditions, the two events that end an orbit.
-`Data.Simulation` (in `../numexpr-edsl/core`) builds a Runge-Kutta step from
+`Data.Simulation` (in `../numexpr-edsl/interpreter`) builds a Runge-Kutta step from
 that description as a program of numbered instructions, and the service has
 Julia compile the program to native code and run the sweep on its threads.
 No Julia file holds the method.

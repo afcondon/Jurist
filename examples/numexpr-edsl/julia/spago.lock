@@ -717,6 +717,9 @@
       "numexpr-core": {
         "path": "../core"
       },
+      "numexpr-interpreter": {
+        "path": "../interpreter"
+      },
       "numexpr-staging": {
         "path": "../staging"
       }
@@ -1041,14 +1044,25 @@
       "path": "../core",
       "dependencies": [
         "arrays",
+        "maybe",
+        "prelude",
+        "record",
+        "tuples"
+      ]
+    },
+    "numexpr-interpreter": {
+      "type": "local",
+      "path": "../interpreter",
+      "dependencies": [
+        "arrays",
         "either",
         "foldable-traversable",
         "lists",
         "maybe",
+        "numexpr-core",
         "ordered-collections",
         "partial",
         "prelude",
-        "record",
         "st",
         "transformers",
         "tuples"
@@ -1062,6 +1076,7 @@
         "effect",
         "maybe",
         "numexpr-core",
+        "numexpr-interpreter",
         "prelude"
       ]
     },

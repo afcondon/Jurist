@@ -10,7 +10,7 @@ package:
     - arrays
     - either
     - foldable-traversable
-    - numexpr-core
+    - numexpr-interpreter
     - staged-systems
 workspace:
   extraPackages:
@@ -18,6 +18,8 @@ workspace:
       path: ../../stability-atlas/core
     numexpr-core:
       path: ../../numexpr-edsl/core
+    numexpr-interpreter:
+      path: ../../numexpr-edsl/interpreter
     staged-systems:
       path: ../systems
   packageSet:

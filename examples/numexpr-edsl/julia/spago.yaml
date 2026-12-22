@@ -28,6 +28,8 @@ workspace:
       path: ../../answer
     numexpr-core:
       path: ../core
+    numexpr-interpreter:
+      path: ../interpreter
     numexpr-staging:
       path: ../staging
   packageSet:

@@ -7,21 +7,29 @@ is slow and opaque to Julia's specializer).
 
 The description is **backend-agnostic** and the denotations are separate, so the
 *same* typed system runs on more than one runtime — "one description, many
-denotations". The example is split into four spago workspaces, a staging library and a frontend:
+denotations". The example is split into five spago workspaces, one per runtime (Julia, Node,
+the BEAM, Python) and one for the frontend, over three library packages that
+have no `Main` (`core`, `interpreter`, `staging`):
 
 ```
 numexpr-edsl/
-  core/   numexpr-core — the backend-agnostic description + pure denotation.
+  core/   numexpr-core — the descriptions: plain data and pure functions that
+          compile on every backend.
           Data.NumExpr     (the precision ADT, eval, render)
           Data.SystemSpec  (row-typed ODE surface, `system`, + integratePure:
                             a pure-PureScript RK4 that runs on ANY backend)
+          Data.DAESpec     (the same surface for differential-algebraic systems)
+  interpreter/ numexpr-interpreter — programs built from descriptions, and the
+          pure interpreter that runs them. Depends on core. It uses ST, which
+          the purerl package set does not have, so the BEAM takes core alone:
           Data.NumExpr.Program (expressions flattened to instructions, with
                             sharing and a branch-free choice; a pure interpreter)
           Data.Simulation  (a run as a description: rates, events, held
                             variables and periodic updates; the RK4 step built
                             as a Program; `simulate`, `trajectory`)
   staging/ numexpr-staging — the Julia denotations that compile a description
-          to native code, as a library other examples can depend on:
+          to native code, as a library other examples can depend on. Depends on
+          core and interpreter:
           Data.NumExpr.Julia    (JExpr builders, compile, evalBatch)
           Data.Simulation.Julia (compile, simulate, threaded sweep, trajectory)
           Each module's Julia foreign file sits beside its .purs.
@@ -34,6 +42,8 @@ numexpr-edsl/
           integratePure on the stock JavaScript backend.
   beam/   numexpr-beam — the BEAM/Erlang denotation. Depends only on core; runs
           integratePure on the Erlang VM via purs-backend-erl.
+  python/ numexpr-python — the Python denotation, on the sibling backend purepy.
+          Depends only on core.
   viz/    standalone Hylograph (HATS) frontend — a pure player of the DAE frames.
 ```
 

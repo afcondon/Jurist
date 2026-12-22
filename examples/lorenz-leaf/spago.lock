@@ -15,6 +15,7 @@
             "integers",
             "maybe",
             "numexpr-core",
+            "numexpr-interpreter",
             "numexpr-staging",
             "prelude",
             "tuples"
@@ -713,6 +714,9 @@
       "numexpr-core": {
         "path": "../numexpr-edsl/core"
       },
+      "numexpr-interpreter": {
+        "path": "../numexpr-edsl/interpreter"
+      },
       "numexpr-staging": {
         "path": "../numexpr-edsl/staging"
       }
@@ -1068,14 +1072,25 @@
       "path": "../numexpr-edsl/core",
       "dependencies": [
         "arrays",
+        "maybe",
+        "prelude",
+        "record",
+        "tuples"
+      ]
+    },
+    "numexpr-interpreter": {
+      "type": "local",
+      "path": "../numexpr-edsl/interpreter",
+      "dependencies": [
+        "arrays",
         "either",
         "foldable-traversable",
         "lists",
         "maybe",
+        "numexpr-core",
         "ordered-collections",
         "partial",
         "prelude",
-        "record",
         "st",
         "transformers",
         "tuples"
@@ -1089,6 +1104,7 @@
         "effect",
         "maybe",
         "numexpr-core",
+        "numexpr-interpreter",
         "prelude"
       ]
     },

@@ -6,6 +6,7 @@ package:
     language for graph-shaped data. Self-contained purejl workspace, own Catlab
     julia-env.
   dependencies:
+    - code-graph-julia
     - prelude
     - effect
     - console

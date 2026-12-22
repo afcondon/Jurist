@@ -8,6 +8,7 @@ package:
   dependencies:
     - answer
     - pattern-core
+    - pattern-julia
     - prelude
     - effect
     - console

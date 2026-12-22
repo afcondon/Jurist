@@ -12,6 +12,7 @@
             "foldable-traversable",
             "maybe",
             "pattern-core",
+            "pattern-julia",
             "prelude",
             "strings",
             "tuples"
@@ -25,6 +26,20 @@
         "path": "core",
         "core": {
           "dependencies": [
+            "prelude"
+          ]
+        },
+        "test": {
+          "dependencies": []
+        }
+      },
+      "pattern-julia": {
+        "path": "julia",
+        "core": {
+          "dependencies": [
+            "arrays",
+            "effect",
+            "pattern-core",
             "prelude"
           ]
         },

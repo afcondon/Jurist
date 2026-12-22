@@ -9,6 +9,7 @@ package:
   dependencies:
     - answer
     - migration-core
+    - migration-julia
     - prelude
     - effect
     - console

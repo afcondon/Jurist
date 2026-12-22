@@ -6,6 +6,7 @@
         "core": {
           "dependencies": [
             "arrays",
+            "code-graph-julia",
             "console",
             "effect",
             "foldable-traversable",
@@ -13,6 +14,19 @@
             "prelude",
             "strings",
             "tuples"
+          ]
+        },
+        "test": {
+          "dependencies": []
+        }
+      },
+      "code-graph-julia": {
+        "path": "julia",
+        "core": {
+          "dependencies": [
+            "arrays",
+            "effect",
+            "prelude"
           ]
         },
         "test": {

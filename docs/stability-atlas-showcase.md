@@ -75,15 +75,19 @@ examples/stability-atlas/
                                 (runs identically on every backend; the codec
                                 itself is part of the differential story).
   service/   atlas-service (purejl) — depends on core + numexpr core/julia
-             modules. ffi-jl/:
-             Server_WS_foreign.jl     — HTTP.jl WebSocket listener; one socket,
+             modules. Each foreign file sits beside its module in src/
+             (as built; the plan had them in ffi-jl/):
+             Main.jl                  — HTTP.jl WebSocket listener; one socket,
                                         typed messages both ways.
-             Atlas_Sweep_foreign.jl   — threaded sweep kernel: grid of (a,e) →
-                                        per-pixel integration with escape /
-                                        close-encounter events + chaos
-                                        indicator; emits row blocks via
-                                        callback-to-PS *per block* (coarse
-                                        grain, so not the anti-pattern).
+             Atlas/Kernel.jl          — a clock and a line on stderr. The
+                                        threaded sweep over a grid of (a,e),
+                                        with its escape and close-encounter
+                                        events and chaos indicator, is no
+                                        longer written here: it is compiled
+                                        from Atlas.Survival, in core/, by
+                                        numexpr-staging. Row blocks reach PS by
+                                        callback *per block* (coarse grain, so
+                                        not the anti-pattern).
              julia-env/               — numexpr julia-env + HTTP.
   web/       atlas-web — Halogen + Hylograph (HATS/canvas), stock JS backend.
              Atlas pane: canvas heat map, paints SweepRows as they arrive;

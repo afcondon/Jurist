@@ -13,7 +13,7 @@ Rendering is **Hylograph HATS** (`hylograph-selection`): a declarative SVG tree
 Halogen owns only a static host `<div>`; HATS owns the SVG inside it.
 
 This is a **standalone spago workspace**, independent of the purejl backend build
-(which targets Julia). It pins registry package set `77.5.0` — the Hylograph
+(which targets Julia). It pins registry package set `87.4.0` — the Hylograph
 libraries are published to the PureScript registry, so they come as a coherent
 set, no path overrides. The only coupling to the backend is the JSON file.
 

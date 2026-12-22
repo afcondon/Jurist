@@ -12,7 +12,9 @@ module Test.Formatting where
 import Prelude
 
 import Data.Lazy (defer, force)
+import Data.Number (infinity, nan)
 import Data.Number.Format (exponential, fixed, precision, toString, toStringWith)
+import Data.String.Common (joinWith)
 import Effect (Effect)
 import Effect.Console (log)
 import Effect.Ref as Ref
@@ -20,6 +22,12 @@ import Effect.Unsafe (unsafePerformEffect)
 
 t :: String -> String -> Effect Unit
 t name v = log ("TEST " <> name <> ": " <> v)
+
+joined :: (Number -> String) -> Array Number -> String
+joined f = joinWith " " <<< map f
+
+specials :: Array Number
+specials = [ nan, infinity, -infinity, 0.0, 0.0 * (-1.0) ]
 
 main :: Effect Unit
 main = do
@@ -50,6 +58,37 @@ main = do
   t "precision-5" (toStringWith (precision 5) 0.0001234)
   t "precision-2-large" (toStringWith (precision 2) 123456.0)
   t "precision-4-tiny" (toStringWith (precision 4) 1.0e-8)
+
+  -- Rounding, added 2026-12-22. JavaScript rounds the EXACT value of the
+  -- double, and an exact tie away from zero; C's printf, and what is built on
+  -- it, sends a tie to the even digit. Only a tie tells them apart, and the
+  -- values above have none. 1.005 and 1.45 look like ties and are not: the
+  -- doubles lie just below, so rounding the shortest decimal string is wrong
+  -- as well.
+  t "fixed-0-ties" (joined (toStringWith (fixed 0)) [ 0.5, 1.5, 2.5, 3.5, -0.5, -2.5 ])
+  t "fixed-1-ties" (joined (toStringWith (fixed 1)) [ 0.25, 0.75, 2.25, -0.25 ])
+  t "fixed-2-ties" (joined (toStringWith (fixed 2)) [ 0.125, 0.375, 0.625, 2.125, -0.125 ])
+  t "fixed-near-ties" (joined (toStringWith (fixed 2)) [ 1.005, 1.015, 1.025, 8.345, 0.615 ])
+  t "fixed-1-near-ties" (joined (toStringWith (fixed 1)) [ 1.45, 0.05, 0.15, 0.35 ])
+  t "fixed-tie-carries" (joined (toStringWith (fixed 0)) [ 9.5, 99.5, 0.49999999999999994 ])
+  t "exponential-0-ties" (joined (toStringWith (exponential 0)) [ 1.5, 2.5, 0.25, 25.0, 9.5, -2.5 ])
+  t "exponential-1-ties" (joined (toStringWith (exponential 1)) [ 1.25, 1.75, 125.0, 0.03125 ])
+  t "precision-1-ties" (joined (toStringWith (precision 1)) [ 0.5, 2.5, 25.0, 0.25, 9.5, -2.5 ])
+  t "precision-2-ties" (joined (toStringWith (precision 2)) [ 1.25, 12.5, 125.0, 0.125, 0.625 ])
+  t "precision-near-ties" (joined (toStringWith (precision 3)) [ 1.005, 1.015, 8.345 ])
+
+  -- precision picks fixed or exponential from the exponent AFTER rounding
+  t "precision-switch-after-rounding"
+    (joined (toStringWith (precision 3)) [ 999.4, 999.95, 99.95, 0.00000099996, 0.0000009994 ])
+
+  -- The edges of the domain: no digits to round, and the sign of a zero
+  t "fixed-specials" (joined (toStringWith (fixed 2)) specials)
+  t "exponential-specials" (joined (toStringWith (exponential 2)) specials)
+  t "precision-specials" (joined (toStringWith (precision 3)) specials)
+  t "fixed-to-negative-zero" (joined (toStringWith (fixed 1)) [ -0.04, 0.04 ])
+  t "fixed-large" (joined (toStringWith (fixed 2)) [ 1.0e20, 1.0e21, -1.5e300 ])
+  t "fixed-20-exact" (joined (toStringWith (fixed 20)) [ 0.1, 5.0e-324 ])
+  t "precision-21-exact" (joined (toStringWith (precision 21)) [ 0.1, 123.456 ])
 
   -- Data.Lazy: the value is computed at most once, and only on force
   counter <- Ref.new 0

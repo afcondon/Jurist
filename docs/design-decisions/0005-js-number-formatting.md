@@ -30,9 +30,10 @@ truth for the formatting.
 - Representation-level helpers like this belong in `PurejlRuntime` rather than
   being duplicated per shim — `PurejlRuntime` is the home for "things every
   module needs to match the reference".
-- `toFixed` / `toPrecision` tie-rounding still diverges in the exact-tie case
+- ~~`toFixed` / `toPrecision` tie-rounding still diverges in the exact-tie case
   (C `printf` half-even vs JS half-away-from-zero); non-tie cases agree. This
-  is documented in the `Data.Number.Format` shim header rather than hidden.
+  is documented in the `Data.Number.Format` shim header rather than hidden.~~
+  _(Closed on 2026-12-22; see the last note.)_
 
 ## Alternatives considered
 
@@ -54,6 +55,27 @@ truth for the formatting.
 >   digits.
 > - The shortest-digits cases are the `num-show-*` tests in `Test.Numbers` (17
 >   today), and `Data.Number.Format` has `Test.Formatting`. Both lanes run them.
-> - The tie-rounding divergence above is still there (`toStringWith (fixed 0)
+> - ~~The tie-rounding divergence above is still there (`toStringWith (fixed 0)
 >   2.5` is `3` on JS and `2` here; checked today). It has no entry in the ledger
->   and no corpus test reaches it, so nothing gates it.
+>   and no corpus test reaches it, so nothing gates it.~~ _(Closed later the same
+>   day: next note.)_
+
+> **Note, 2026-12-22 (later). The tie divergence is closed, and it was not the
+> only one.** "Non-tie cases agree" was wrong. In `toFixed`, `toExponential` and
+> `toPrecision` the shim also kept the sign of `-0.0`, spelled NaN and the
+> infinities as C does (`toPrecision` raised on them), never switched `toFixed`
+> to exponential form at 1e21, and chose `toPrecision`'s form from the exponent
+> before rounding, so 999.95 to three digits was `1000` and not `1.00e+3`.
+>
+> The digits no longer come from `Printf`, which takes no rounding rule. A
+> double is a rational number exactly, so the shim scales it by a power of ten in
+> `Rational{BigInt}` and rounds once, a tie upwards. That is how ECMAScript
+> states the three functions, and it needs no working precision to be chosen, as
+> `BigFloat` would. It costs a few microseconds a call. NaN, the infinities and
+> `toFixed` from 1e21 go through `_js_number_string`, as this record decided.
+>
+> Compared with Node on 57,914 doubles through all three functions (353,226
+> calls; ties, short decimals, subnormals, magnitudes to 1.8e308 and the
+> neighbours of every power of ten), twice with different seeds: no difference.
+> The 19 rounding tests in `Test.Formatting`, which Pythia wrote for the same
+> fault, hold it on both lanes.

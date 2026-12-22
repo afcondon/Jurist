@@ -76,8 +76,9 @@ run each module on Node **and** on Julia (via `purejl`), and diff every
 
 > **Note, 2026-12-22. The ledger lists the divergences the corpus reaches, not
 > all that are known.** These are stated in documents and have no entry, because
-> no corpus test exercises them: exact ties in `toFixed` and `toPrecision`
-> ([0005](0005-js-number-formatting.md)), a record coerced to an `Object`,
+> no corpus test exercises them: ~~exact ties in `toFixed` and `toPrecision`
+> ([0005](0005-js-number-formatting.md)),~~ _(closed the same day: the shim now
+> rounds as JavaScript does, and `Test.Formatting` holds it)_ a record coerced to an `Object`,
 > inherited names in `Foreign.Object.member`, and `null` as a fold accumulator
 > ([0011](0011-foreign-object-and-json.md)), and `localeCompare` (the README). So
 > "finite, enumerated, machine-checked" describes the ledger, not everything

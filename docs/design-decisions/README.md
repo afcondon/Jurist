@@ -14,7 +14,9 @@ not by rewriting the old one.
 The format and maintenance discipline here are deliberately the same as the
 sibling [`purescript-backend-wasm`](https://github.com/katsujukou/purescript-backend-wasm)
 backend's, so the wider PureScript-backends family stays legible to a reader
-(or a contributing agent) moving between them.
+(or a contributing agent) moving between them. Several sentences of this file are
+taken from that project's unchanged; its notice is in
+[`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md).
 
 ## Format
 
@@ -50,18 +52,18 @@ place:
 
 | # | Title | Status |
 | - | - | - |
-| 0001 | [Runtime representation of PureScript values in Julia](0001-runtime-representation.md) | Accepted |
+| 0001 | [Runtime representation of PureScript values in Julia](0001-runtime-representation.md) | Accepted (amended 2026-10-26: `PSData`, `PSEff`; superseded in part 2026-11-27 by 0012) |
 | 0002 | [FFI shim doctrine: real-JS foreigns and representation independence](0002-ffi-shim-doctrine.md) | Accepted |
-| 0003 | [Tail-call optimization via self-tail-call dispatch loops](0003-tco-trampoline.md) | Accepted (amended 2026-11-27: a step says it is done by type) |
+| 0003 | [Tail-call optimization via self-tail-call dispatch loops](0003-tco-trampoline.md) | Accepted (amended 2026-11-27: how a step says it is done) |
 | 0004 | [The differential suite as conformance mechanism](0004-differential-conformance.md) | Accepted |
 | 0005 | [Reproducing JS `Number.prototype.toString` formatting](0005-js-number-formatting.md) | Accepted |
 | 0006 | [Module-per-module layout, topological loader, lazy-thunk runtime](0006-module-layout-loader.md) | Accepted |
-| 0007 | [Julia-shaped libraries: descriptions across, handles back](0007-julia-shaped-libraries.md) | Proposed |
-| 0008 | [Same-seed differential fuzzing](0008-differential-fuzzing.md) | Proposed |
+| 0007 | [Julia-shaped libraries: descriptions across, handles back](0007-julia-shaped-libraries.md) | Accepted (2026-06-09) |
+| 0008 | [Same-seed differential fuzzing](0008-differential-fuzzing.md) | Proposed (not implemented as of 2026-12-22) |
 | 0009 | [Two implementations: `purejl` the oracle, `backend-jl` the optimizer consumer](0009-two-implementations.md) | Accepted |
 | 0010 | [Saturated calls and the purs inliner set](0010-saturated-calls-and-inliner.md) | Accepted (2026-10-27; supersedes 0001's "uncurried rejected" in part) |
-| 0011 | [`Foreign.Object` is an ordered object, and JSON is the backend's own](0011-foreign-object-and-json.md) | Proposed (2026-11-19) |
-| 0012 | [Records are `PSRecord`, a NamedTuple Julia can see through](0012-records-as-named-tuples.md) | Proposed (2026-11-27; supersedes 0001's record and dictionary rows) |
+| 0011 | [`Foreign.Object` is an ordered object, and JSON is the backend's own](0011-foreign-object-and-json.md) | Accepted (2026-11-19) |
+| 0012 | [Records are `PSRecord`, a NamedTuple Julia can see through](0012-records-as-named-tuples.md) | Accepted (2026-11-27; supersedes 0001's record and dictionary rows) |
 
 ## Scope
 

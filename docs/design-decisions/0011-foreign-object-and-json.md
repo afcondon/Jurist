@@ -1,6 +1,10 @@
 # 0011. `Foreign.Object` is an ordered object, and JSON is the backend's own
 
-- Status: Proposed
+- Status: ~~Proposed~~ **Accepted** _(2026-11-19: implemented in `5ae7e23`,
+  merged as Jurist#10, `e948f52`. Held by the corpus modules
+  `Test.ForeignObjects` and `Test.Json` on both lanes, by `repr-object-read` in
+  the representation canary, and by Glassbox's vectors in
+  `conformance/glassbox`. The status was corrected on 2026-12-22.)_
 - Date: 2026-11-19
 - Extends: [0001](0001-runtime-representation.md) (one more runtime type) and
   [0002](0002-ffi-shim-doctrine.md) (four more core shims).

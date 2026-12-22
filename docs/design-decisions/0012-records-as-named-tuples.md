@@ -1,6 +1,10 @@
 # 0012. Records are `PSRecord`, a NamedTuple Julia can see through
 
-- Status: Proposed
+- Status: ~~Proposed~~ **Accepted** _(2026-11-27: implemented in `c3fc702` and
+  `ea5b83e`, merged as Jurist#13, `83bfbed`. Held by the representation canary
+  (`repr-record-dict`, `-bits`, `-depth`, `-toplevel`) and by `Test.Records`,
+  `Test.RecordBuilder` and `Test.Dictionaries` on both lanes. The status was
+  corrected on 2026-12-22.)_
 - Date: 2026-11-27
 - Supersedes in part: [0001](0001-runtime-representation.md), the "Records"
   and "Typeclass dictionaries" rows.

@@ -14,7 +14,7 @@ powers without paying the curried-Dict glue cost (~325 ns/call,
 [0001](0001-runtime-representation.md)) on every operation, and without making
 Julia's specializer interpret foreign closures.
 
-## Decision (Proposed)
+## Decision ~~(Proposed)~~
 
 Adopt the **"descriptions across, handles back"** doctrine as the shape for all
 Julia-leveraging libraries:
@@ -34,7 +34,13 @@ evaluation is both slow (the glue cost) and opaque to the specializer. Tiers:
 **1** typed ST arrays/matrices, **2** the `NumExpr` / `SystemSpec` eDSL onto
 Symbolics/MTK, **3** Catlab / AlgebraicJulia.
 
-Status is **Proposed** because only Tier 1 is built; Tier 2+ will promote it.
+~~Status is **Proposed** because only Tier 1 is built; Tier 2+ will promote it.~~
+
+> **Note, 2026-12-22.** Accepted since 2026-06-09, when Tier 2 landed (the
+> progress notes below); the index went on saying Proposed until today. Tier 3
+> followed on 2026-06-10 (`0f57805`). Nothing re-ran any of it until
+> 2026-11-19, when the demo lane (`bin/demos.py`, Jurist#10, `e948f52`) began
+> rebuilding the examples and holding them to committed output. CI runs it.
 
 > **Progress (2026-06-09):** Tier-2 increments 1 & 2 landed —
 > `examples/numexpr-edsl`.

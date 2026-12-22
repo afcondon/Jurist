@@ -14,7 +14,7 @@ powers without paying the curried-Dict glue cost (~325 ns/call,
 [0001](0001-runtime-representation.md)) on every operation, and without making
 Julia's specializer interpret foreign closures.
 
-## Decision (Proposed)
+## Decision ~~(Proposed)~~
 
 Adopt the **"descriptions across, handles back"** doctrine as the shape for all
 Julia-leveraging libraries:
@@ -26,7 +26,8 @@ Julia-leveraging libraries:
 3. Julia computes/metaprograms it natively (BLAS, `ModelingToolkit`,
    `RuntimeGeneratedFunctions`);
 4. results return as **handles** to Julia-owned data, scoped to an ST-style
-   region (rank-2 `run`, so they cannot escape);
+   region (rank-2 `run`, so they cannot escape) _(only Tier 1's are; see the
+   note of 2026-12-22 under Consequences)_;
 5. an explicit `freeze` / `sample` materializes data back into PureScript.
 
 **Callbacks across the seam are the anti-pattern** — a PS closure per inner-loop
@@ -34,7 +35,13 @@ evaluation is both slow (the glue cost) and opaque to the specializer. Tiers:
 **1** typed ST arrays/matrices, **2** the `NumExpr` / `SystemSpec` eDSL onto
 Symbolics/MTK, **3** Catlab / AlgebraicJulia.
 
-Status is **Proposed** because only Tier 1 is built; Tier 2+ will promote it.
+~~Status is **Proposed** because only Tier 1 is built; Tier 2+ will promote it.~~
+
+> **Note, 2026-12-22.** Accepted since 2026-06-09, when Tier 2 landed (the
+> progress notes below); the index went on saying Proposed until today. Tier 3
+> followed on 2026-06-10 (`0f57805`). Nothing re-ran any of it until
+> 2026-11-19, when the demo lane (`bin/demos.py`, Jurist#10, `e948f52`) began
+> rebuilding the examples and holding them to committed output. CI runs it.
 
 > **Progress (2026-06-09):** Tier-2 increments 1 & 2 landed —
 > `examples/numexpr-edsl`.
@@ -115,7 +122,8 @@ Status is **Proposed** because only Tier 1 is built; Tier 2+ will promote it.
 > Julia runtime computes; a PureScript/JS runtime draws).
 
 > **Progress (2026-06-09): overhead benchmark — the staged abstraction is free.**
-> `examples/numexpr-edsl/bench/overhead.jl` measures the keystone question: does
+> ~~`examples/numexpr-edsl/bench/overhead.jl`~~
+> `examples/numexpr-edsl/julia/bench/overhead.jl` measures the keystone question: does
 > describing a computation in PureScript and crossing the seam once cost anything
 > in the hot loop versus hand-written Julia? It integrates Lorenz with one RK4
 > loop over three RHS variants (min over 80 samples, post-warmup). Result: a
@@ -130,6 +138,16 @@ Status is **Proposed** because only Tier 1 is built; Tier 2+ will promote it.
 > anti-pattern), not in a typed description that compiles once. (This isolates
 > FFI/staging overhead, not "Julia vs Python" — that cross-runtime comparison,
 > native specialised RHS vs a per-step `scipy` Python callback, is separate.)
+
+> **Correction (2026-12-22): that benchmark does not measure the shipping
+> path.** `overhead.jl` writes its "staged" variants by hand, in the shape the
+> foreign file emits, and runs nothing that PureScript produced. So 1.006× is a
+> figure for that shape, from June 2026, not re-run since, and "the staged
+> abstraction is free" is more than it shows. (The bench's README has said so
+> since 2026-11-20.) What has been measured on code PureScript emitted is
+> `examples/staged-integrator/compare-with-hand-kernel.jl`: 0.92 and 1.16 of
+> the hand-written time for the stability atlas's two kernels (M4, 4 threads,
+> 2026-11-20). Neither is gated.
 
 > **Progress (2026-06-10): the description runs on a second runtime — Node.**
 > The doctrine's "develop-anywhere" claim — a typed description carries a
@@ -214,6 +232,16 @@ Status is **Proposed** because only Tier 1 is built; Tier 2+ will promote it.
   (`STNumberVector` over `Vector{Float64}` + BLAS, `STMatrix` over
   `Matrix{Float64}` + LAPACK factorizations). The region discipline and the
   `freeze`-only materialization hold; the FFI obeys [0002](0002-ffi-shim-doctrine.md).
+
+  > **Note, 2026-12-22. The region discipline is Tier 1's alone.** Decision 4
+  > reads as a rule for every tier. The handles of Tier 2 (`Field`,
+  > `MTKField`, `Solution`, `DAEField`, `DAESolution`, both `Compiled`) are plain
+  > opaque types used in `Effect`, with no region parameter, so nothing stops one
+  > escaping. The Tier 3 bindings (`petri-julia`, `pattern-julia`,
+  > `migration-julia`, `code-graph-julia`) return no handle at all: they answer
+  > with materialised arrays. Decisions 1 to 3 hold in both tiers.
+  > Whether 4 should be extended or narrowed is open.
+
 - Units, sizes, and uncertainty all land on the Tier-2 eDSL (same staging:
   structure crosses once, propagation stays Julia-side) rather than on a
   closure-per-element API.
@@ -315,3 +343,55 @@ them in its description.
 > (`examples/catlab-schema/julia`). The last holds its types and its binding
 > in one module, `Data.CodeGraph`, so unlike the others it has no FFI-free
 > half that could be taken alone.
+
+> **Correction (2026-12-22).** "The library's `spago.yaml` lists them" holds
+> for seven of the eight binding libraries. `numexpr-staging` needs
+> RuntimeGeneratedFunctions and its description does not say so. The gap has
+> its own record, [0014](0014-declaring-julia-packages.md).
+
+## Addendum (2026-12-22): what the sections above say that has moved
+
+- **Paths and packages.** `examples/numexpr-edsl` was three workspaces in June.
+  It is now `core` (`numexpr-core`: the descriptions and `integratePure`),
+  `interpreter` (`numexpr-interpreter`: `Data.NumExpr.Program` and
+  `Data.Simulation`, which need ST), `staging` and `solvers` (the Julia
+  libraries), and the programs `julia`, `node`, `beam` and `python`. The `Data.*`
+  modules named above are in `solvers`, except `Data.NumExpr.Julia`, which is in
+  `staging`. No example has an `ffi-jl/` any more. `python/` keeps `ffi-py/`.
+- **The BEAM column was broken from 2026-11-19 to 2026-12-22.** `numexpr-core`
+  had taken a dependency on `st`, which the purerl package set lacks, and
+  nothing ran that column. Splitting `interpreter` out repaired it
+  (`9f4a8bd`).
+- **Which runtimes are held.** The demo lane runs Julia, Node and the BEAM, and
+  the BEAM's doubles must equal Node's. `python/` is not run by any gate here,
+  because it needs `purepy`; that column's claims rest on June 2026. Its backend
+  is the directory `purescript-python`, renamed from `purescript-python-new`.
+- **`lorenz-leaf` is no longer an independent check.** Its hand-written Julia RK4
+  was removed on 2026-11-20 (`656b72e`): the example is now a `Data.Simulation`
+  description compiled through `numexpr-staging`. The June comparisons above
+  were against the old one.
+- **`catlab-portable`** is one source package with a `node` and a `beam`
+  workspace over it, both in the demo lane. There `odeLaws` now answers
+  `Computed`, because the laws are read off the net in plain PureScript; the other
+  verbs still answer `Deferred`.
+- **`viz`** is on package set 87.4.0, not 77.5.0.
+
+## Addendum (2026-12-22): which of these libraries the registry can take
+
+The PureScript registry checks a package by compiling it with plain `purs
+compile`, for JavaScript, which needs a `.js` file for every module with foreign
+imports. So a library that carries `.js` foreigns as well as its others can be
+published there, and a Julia-only one cannot.
+
+- **Multi-backend libraries** go to the registry. `numexpr-core` is the case in
+  hand: its six math functions have `.js`, `.jl` and `.erl` beside the source.
+  It is not published yet.
+- **Julia-only binding libraries** (the eight above) stay unpublished until
+  there is an overlay package set to put them in. Whether to build one is
+  deferred until someone outside this repository wants one of them.
+
+That a co-located `.jl` survives publication is an **inference**. The registry's
+packaging code includes everything under `src/` (`includedGlobs` in
+registry-dev), and a local simulation of the installed layout
+(`.spago/p/<name>-<version>/`) built and ran. No registry package carrying a
+`.jl` has been published or fetched.

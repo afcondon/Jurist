@@ -101,8 +101,8 @@ The corpus exercises it at 10⁶ depth; no gate runs it deeper.
 
 - Mutual recursion is not trampolined *by `purejl`* (matches the JS backend,
   where `MonadRec` is the idiom for unbounded non-self recursion). The
-  `backend-jl` lane below does trampoline the direct case; what still escapes
-  both is a join point — a member defined in a `where` nested inside another.
+  `backend-jl` lane does, including a member defined in a `where` nested inside
+  another ([ADR-0009](docs/design-decisions/0009-two-implementations.md)).
 - Int is `Int64`, not wrapped to 32-bit JS semantics (`Data.Int.Bits`
   and `Data.Int.pow` do apply JS `ToInt32` wrapping).
 - `Data.String.CodeUnits` treats "code units" as codepoints (Julia
@@ -165,7 +165,10 @@ Shims for the core libraries are generated automatically. A project's own
 shim sits beside its `.purs` file, as `Foo.jl` next to `Foo.purs`, the way
 purs finds a co-located `Foo.js`. An `ffi-jl/` directory next to
 `spago.yaml` is the older layout and still works as a fallback. User shims
-win over the built-ins.
+win over the built-ins, core modules included
+([ADR-0002](docs/design-decisions/0002-ffi-shim-doctrine.md)). Why the core shims
+are in the compiler and not in forked libraries:
+[ADR-0013](docs/design-decisions/0013-core-foreigns-in-the-backend.md).
 
 Conventions (mirroring the JS foreign modules):
 

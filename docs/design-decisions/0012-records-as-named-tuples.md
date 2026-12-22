@@ -1,6 +1,10 @@
 # 0012. Records are `PSRecord`, a NamedTuple Julia can see through
 
-- Status: Proposed
+- Status: ~~Proposed~~ **Accepted** _(2026-11-27: implemented in `c3fc702` and
+  `ea5b83e`, merged as Jurist#13, `83bfbed`. Held by the representation canary
+  (`repr-record-dict`, `-bits`, `-depth`, `-toplevel`) and by `Test.Records`,
+  `Test.RecordBuilder` and `Test.Dictionaries` on both lanes. The status was
+  corrected on 2026-12-22.)_
 - Date: 2026-11-27
 - Supersedes in part: [0001](0001-runtime-representation.md), the "Records"
   and "Typeclass dictionaries" rows.
@@ -148,11 +152,18 @@ compiled when the first record is built.
 - The perf canary has a shape for it, `record-numeric`: a pure loop whose
   state is a record of Numbers. At n = 100,000 it went from 158 ms to 5.4 ms
   on the oracle lane and from 73 ms to 5.3 ms on the optimizer lane, and
-  the drift gate now holds it.
+  the drift gate now holds it. _(2026-12-22: on the Mac Mini only. CI has no
+  machine baseline, so there the gate is NOT RUN and only the checksum is held,
+  and BlackStar's baseline predates the shape.)_
 - That shape is still about 7 times slower than Node (0.78 ms). Records are
   no longer the reason. The tail-call loop is the suspect: it returns a
   differently shaped tuple on its last iteration. Unconfirmed, and not
   addressed here.
+
+  > **Progress (2026-11-27):** confirmed and fixed the same day by the
+  > amendment to [0003](0003-tco-trampoline.md) (Jurist#14). The shape went to
+  > 0.24 ms on both lanes, against 0.76 ms on Node.
+
 - A foreign that mutates a record in place now fails, with a message. None
   in this repo did except `Record.Builder`'s shim, which is rewritten.
 - A record that came back from a foreign as a `Dict` reads as slowly as

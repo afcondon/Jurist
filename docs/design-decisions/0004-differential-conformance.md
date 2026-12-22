@@ -74,11 +74,25 @@ run each module on Node **and** on Julia (via `purejl`), and diff every
 > negative control for each hole closed so far, and the gate runs it before
 > the suite.
 
+> **Note, 2026-12-22. The ledger lists the divergences the corpus reaches, not
+> all that are known.** These are stated in documents and have no entry, because
+> no corpus test exercises them: exact ties in `toFixed` and `toPrecision`
+> ([0005](0005-js-number-formatting.md)), a record coerced to an `Object`,
+> inherited names in `Foreign.Object.member`, and `null` as a fold accumulator
+> ([0011](0011-foreign-object-and-json.md)), and `localeCompare` (the README). So
+> "finite, enumerated, machine-checked" describes the ledger, not everything
+> that differs.
+
 ## Alternatives considered
 
 - **Port `purs`'s own test corpus as the conformance kit.** A strong future
   addition (it is the language's own definition of correct), but heavier to
   wire up; the focused differential modules came first.
+
+  > **Progress (2026-07-31):** it runs, through the sibling `purs-corpus`
+  > harness, by hand. Results are in [0009](0009-two-implementations.md) and
+  > the README. Nothing gates on it.
+
 - **Property / fuzz testing.** Complementary, not a replacement — the
   same-seed differential fuzzing frontier ([0008](0008-differential-fuzzing.md))
   builds *on* this mechanism.

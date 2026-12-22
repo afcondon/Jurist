@@ -45,6 +45,12 @@ itself. Running both lanes over the same corpus and diffing them is what makes
 [0004](0004-differential-conformance.md) makes for JS-vs-Julia, applied to
 Julia-vs-Julia.
 
+> **Note, 2026-12-22.** The lanes are not diffed against each other. Each is
+> diffed against JavaScript over the same corpus and judged by the same ledger
+> (`backend-jl/run_conformance.sh`, `test-suite/ledger.py`). Two lanes that both
+> match a third agree with each other wherever they are tested, so the argument
+> holds, but the reference is JS and not `purejl`.
+
 **2. One runtime, shared, not forked.** `backend-jl` emits one Julia module per
 PureScript module using `purejl`'s own naming, so `purejl_runtime.jl` and every
 `<Module>_foreign.jl` are produced by `purejl` and consumed unmodified. Neither
@@ -250,12 +256,24 @@ factor; the remainder is uncharacterised and is not claimed here.
 struct/`@enum` ADTs for v1 and said to *"revisit if it ever bounds
 performance."* This is that moment, and it is now recorded there.
 
+> **Progress (2026-10-26):** closed by 0001's amendment, which replaced the
+> tag-tuples with one struct, `PSData`. `TCOCase` went from a timeout to a pass
+> on `purejl`, taking that lane from 341 to 342 with nothing else moving. The
+> table above is the July measurement; `backend-jl` has not been run over
+> `tests/purs/passing` since.
+
 ### Costs
 
 **Two toolchains in one repo.** Haskell/stack for `purejl`, PureScript/spago for
 `backend-jl`. Pythia and Gnomon already live with this.
 
-**A moving upstream dependency**, pinned through the package set.
+**A moving upstream dependency**, ~~pinned through the package set~~.
+
+> **Correction (2026-12-22):** it was never pinned by the package set.
+> `backend-jl` takes `backend-optimizer` by path from a sibling checkout.
+> Upstream `b8d96a9` broke the lane that way. Since 2026-10-27 (`2d16bde`) the
+> commit is named in `bin/optimizer-pin`, CI checks out exactly that, and
+> `bin/conformance.sh` prints NOT RUN for any other.
 
 ## Alternatives considered
 

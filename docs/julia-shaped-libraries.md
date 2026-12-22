@@ -45,7 +45,7 @@ but part of why authoring the descriptions is pleasant.) So:
    which, in the Hylograph topology, means into the visualization.
 
 The region monad is not speculative: the `Data.Array.ST` shims that
-passed the differential suite (422/426 vs JS) *are* mutable Julia
+passed the differential suite against JS *are* mutable Julia
 vectors under exactly this discipline. The pattern is proven; the cargo
 needs upgrading from `Vector{Any}` to Julia's real types.
 

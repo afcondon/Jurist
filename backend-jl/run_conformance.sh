@@ -50,7 +50,7 @@ echo "==> building backend-jl"
 # Per-entry pruning means each program is emitted for its OWN main: emitting
 # --main Test.X prunes every binding unreachable from Test.X.main, so we emit
 # once per module into a clean directory.
-pass=0; ledger=0; bad=0
+pass=0; ledger=0; bad=0; judged=()
 for m in $mods; do
   mod="Test.$m"
   rm -rf "$OUT"; mkdir -p "$OUT"
@@ -77,6 +77,7 @@ for m in $mods; do
   # lane used to exempt any diff line matching INT64|ASTRAL|STACK|NEGZERO, so
   # a regression in any test whose NAME carried one of those words passed
   # (review X3 b).
+  judged+=("$mod")
   if verdict="$(python3 "$SUITE/ledger.py" compare --lane backend-jl "$mod" "$TMPD/js_out.txt" "$TMPD/jl_out.txt")"; then
     if diff -q "$TMPD/js_out.txt" "$TMPD/jl_out.txt" >/dev/null; then
       echo "[$mod] OK identical ($(wc -l <"$TMPD/jl_out.txt"|tr -d ' ') lines, $nfiles files)"; pass=$((pass+1))
@@ -87,7 +88,9 @@ for m in $mods; do
     echo "[$mod] FAIL:"; echo "$verdict" | grep -v '^  KNOWN' | head -12; bad=$((bad+1))
   fi
 done
-# An entry whose module has left the corpus is stale on this lane too.
-if ! python3 "$SUITE/ledger.py" stale --lane backend-jl "${mods[@]/#/Test.}"; then bad=$((bad+1)); fi
+# An entry whose module was not judged is unexercised on this lane too.
+if ! python3 "$SUITE/ledger.py" stale --lane backend-jl "${judged[@]}"; then bad=$((bad+1)); fi
 echo "=== $pass identical + $ledger ledger-only = $((pass+ledger))/${#mods[@]} green; $bad bad ==="
+# A lane that judged nothing has nothing to be green about.
+(( ${#judged} )) || { echo "no corpus module was judged"; exit 1; }
 [ $bad -eq 0 ]

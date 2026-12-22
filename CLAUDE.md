@@ -291,6 +291,9 @@ separately**.
   says which, and every lane prints that first.
 - `bin/conformance.sh`: the gate; CI runs exactly this.
 - `cd test-suite && python3 run_tests.py`: the differential suite.
+- `python3 test-suite/test_ledger.py`: the judge's own negative controls, one
+  for each hole found in it. A change to `ledger.py` or `run_tests.py` adds
+  one that the old judge passes.
 - `cd perf && python3 run_perf.py` (`--repeat`, `--update-baseline`) and
   `perf-seam/run_seam.py`: the canaries.
 - `conformance/run.py`: programs that judge the backend, run inside

@@ -178,9 +178,51 @@ in the CI conformance lane (note of 2026-12-22 below).
 > a `Data_Array_foreign.jl` in `ffi-jl/`, replaces that core shim for the whole
 > program. Checked on 2026-12-22 with a `Data.Unit` that carried its own `.jl`:
 > it won, by either route. `purejl` prints the line it prints for every user
-> foreign (`FFI (user, co-located): Unit.jl`) and nothing says that a built-in
-> was replaced. No gate covers the lookup order as such, and the conformance
-> claims are about the built-in shims only.
+> foreign (~~`FFI (user, co-located): Unit.jl`~~ `FFI (user, beside the module):`
+> and the path) and nothing says that a built-in was replaced. ~~No gate covers
+> the lookup order as such, and~~ The conformance claims are about the built-in
+> shims only.
+
+> **Note, 2026-12-22, later the same day: the order has a gate, and a foreign
+> that nothing supplies is an error.** Pythia took this lookup order as its
+> ADR-0006 and added both; they are now here too.
+>
+> *A foreign that nothing supplies is an error in `purejl`* when `Main` reaches
+> the module: a message naming the module and both paths, on standard error, and
+> exit status 1. Every generated module includes its foreign file, so such a
+> program could never have started. The question is put to the sources and never
+> to the output directory, which may hold a copy from an earlier build. With no
+> `Main` there is no telling what a program will reach, and it is a warning.
+> Before this it was a warning on standard output in both cases, and nothing at
+> all over an output directory that held an old copy, which Julia then loaded.
+> Only the file is checked, not the names in it. The rule and the messages are
+> Pythia's.
+>
+> *HAZARD: the replacement of a built-in is partial* for the operations the
+> compiler inlines ([0010](0010-saturated-calls-and-inliner.md)), as on Pythia.
+> Checked with a `Data_Semiring_foreign.jl` whose `intAdd` answered 999: `a + b` at
+> `Int` still added, and `sum [a, b]` was 999. `backend-jl`, where the optimizer
+> does the inlining, does the same. Pinned, not endorsed.
+>
+> *What holds it:* `conformance/foreign-files/run.py`, a lane of
+> `bin/conformance.sh`, through `purejl` and through `backend-jl`. The program has a
+> JavaScript and a Julia side, so each run is compared with Node: both places,
+> precedence, a library as a package of the same workspace and in the installed
+> layout (`.spago/p/<name>-<version>/src/…`), replacement of a built-in and its
+> partial effect, and the missing foreign with and without a stale copy. That a
+> library's foreign survives publication to the registry is an inference from the
+> simulated layout; none has been published.
+>
+> *`backend-jl` has no lookup of its own.* It takes the foreigns from `purejl`'s
+> output, so it inherits the order. Nor does it notice a missing one: run alone it
+> exits 0, and `purejl` is what refuses. `purejl` goes by what `Main` imports,
+> before any pruning, so it also refuses a program whose missing foreign
+> `backend-jl` would have pruned away.
+>
+> *One difference from Pythia.* `ffi-py/` is copied whole, helper files included.
+> From `ffi-jl/` only the files named for a module are taken, so a shim there
+> cannot `include` a neighbour by a relative path. Nothing in this repository keeps
+> a shim in `ffi-jl/` any more except that lane's own fixtures.
 
 ## Alternatives considered
 

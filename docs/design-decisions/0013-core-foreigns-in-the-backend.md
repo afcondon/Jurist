@@ -53,8 +53,11 @@ the order in which a package's own `.jl` is preferred to a built-in one.
   So **a release must state the set it is held to**. The set moving under the
   shims is not hypothetical: on 2026-12-21 it changed what JavaScript answers for
   `Int.rem x 0` (0004, note of 2026-12-22).
-- **A library outside the 25 has no shim.** `purejl` warns when a reachable module
-  has foreign imports and no shim, and Julia then stops at load.
+- **A library outside the 25 has no shim.** ~~`purejl` warns when a reachable module
+  has foreign imports and no shim, and Julia then stops at load.~~ Since later on
+  2026-12-22, `purejl` stops, and says where it looked, when `Main` reaches a module
+  whose foreign nothing supplies ([0002](0002-ffi-shim-doctrine.md), "Which shim is
+  used").
   `Data.String.Regex` has a shim that only raises an error.
 - **Changing a shim means rebuilding the compiler**, and a shim is reviewed as a
   Haskell string, not as a Julia file.

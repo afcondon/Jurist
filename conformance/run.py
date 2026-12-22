@@ -58,6 +58,7 @@ WORKSPACES = Workspaces(
     elsewhere={
         "test-suite": "bin/conformance.sh",
         "backend-jl": "bin/conformance.sh",
+        "conformance/foreign-files": "bin/conformance.sh",
         "perf": "bin/conformance.sh",
     },
     not_checked={

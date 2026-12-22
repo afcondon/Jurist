@@ -17,7 +17,10 @@
 #   2. The OPTIMIZER lane — backend-jl/ consuming
 #      purescript-backend-optimizer's IR. Same corpus, different path through
 #      the compiler.
-#   3. The NO-FORK check — backend-jl must not carry its own copy of the
+#   3. FOREIGN FILES — where a user's or a library's own Julia foreign is
+#      found (conformance/foreign-files, ADR-0002). The corpus is FFI-free, so
+#      lane 1 only ever reaches the built-in shims.
+#   4. The NO-FORK check — backend-jl must not carry its own copy of the
 #      runtime or of any foreign shim. Gnomon kept two Go runtimes, they
 #      diverged by two symbols, and only a red CI found it; the cheap gate is
 #      to assert the second copy does not exist.
@@ -77,6 +80,15 @@ else
   if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
     echo "::warning title=Optimizer lane NOT RUN::backend-jl was not tested: $opt_why. Nothing here vouches for the optimizer lane."
   fi
+fi
+
+echo "==> foreign files: beside the module, in ffi-jl/, in a library, missing (conformance/foreign-files)"
+# Through the optimizer lane as well, wherever that lane ran just above.
+if [[ -z "$opt_why" ]]; then
+  conformance/foreign-files/run.py --backend-jl
+else
+  conformance/foreign-files/run.py
+  echo "    NOT RUN through the optimizer lane — $opt_why."
 fi
 
 echo "==> no-fork check: backend-jl owns no runtime and no foreign shims"

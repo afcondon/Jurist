@@ -1,26 +1,17 @@
 package:
-  name: catlab-portable
+  name: catlab-portable-node
   description: >
-    The portable (reference) denotation of the Catlab-family verb surface.
-    Depends only on the pure description cores (petri-core, pattern-core,
-    migration-core) and answer; the production interpreters (AlgebraicPetri,
-    Catlab homomorphism search, Δ migration) don't exist here, so every verb
-    answers `Deferred` — the program type-checks, runs, and renders honestly
-    on the default JavaScript backend (ADR-0007).
+    The Catlab-family verb surface's portable (reference) denotation, run on
+    the default JavaScript backend. No source of its own: the program is the
+    catlab-portable package in the directory above.
   dependencies:
-    - answer
-    - arrays
-    - console
-    - effect
-    - migration-core
-    - pattern-core
-    - petri-core
-    - prelude
-    - strings
+    - catlab-portable
 workspace:
   extraPackages:
     answer:
       path: ../../answer
+    catlab-portable:
+      path: ..
     migration-core:
       path: ../../catlab-migration/core
     pattern-core:

@@ -1,7 +1,7 @@
 {
   "workspace": {
     "packages": {
-      "catlab-portable": {
+      "catlab-portable-beam": {
         "path": "./",
         "core": {
           "dependencies": [

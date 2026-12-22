@@ -1,9 +1,11 @@
 package:
-  name: catlab-portable
+  name: catlab-portable-beam
   description: >
     The portable (reference) denotation of the Catlab-family verb surface, on
-    the BEAM via purs-backend-erl. Same sources as the node/ workspace, same
-    pure description cores; every verb answers `Deferred` (ADR-0007).
+    the BEAM via purs-backend-erl. src/ is still its own copy of ../src, file
+    for file; it is to take the catlab-portable package above it, as node/
+    does, once that copy is deleted. The backend is the one `npm ci` installs
+    in ../../numexpr-edsl/beam.
   dependencies:
     - answer
     - arrays

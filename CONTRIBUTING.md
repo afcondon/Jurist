@@ -56,6 +56,9 @@ code change to the generator, the runtime, or a core shim:
   transcript, and Glassbox's vectors come out byte for byte. A change that alters the runtime encoding must update the
   co-maintained core shims *and* this canary, consciously. See
   [ADR-0002](./docs/design-decisions/0002-ffi-shim-doctrine.md).
+- **Foreign files** — `conformance/foreign-files/run.py --backend-jl` still
+  passes: a foreign is found beside its module, in `ffi-jl/` and in a library,
+  and a missing one stops `purejl`.
 
 On top of the mechanical gate, the author owns these judgment calls:
 

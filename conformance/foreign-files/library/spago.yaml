@@ -1,0 +1,6 @@
+# A library that carries its own Julia foreign, beside its .purs, and is
+# taken as a dependency by the program one directory up.
+package:
+  name: packaged-greeting
+  dependencies:
+    - prelude

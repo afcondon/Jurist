@@ -273,9 +273,13 @@ separately**.
   module shadows (`log`, `error`, `read`, `write`).
 - Saturated `Fn`/`EffectFn` foreigns are real multi-argument Julia
   functions.
-- User foreigns co-locate with their `.purs` as `<Module>.jl`. `ffi-jl/`
-  next to `spago.yaml` is the older fallback. Either one replaces a built-in
-  core shim of the same module, with no warning (ADR-0002, note of 2026-12-22).
+- A user or library foreign is `Foo.jl` beside `Foo.purs`, defining the
+  mangled foreign names; `ffi-jl/<Module_Name>_foreign.jl` at the project root
+  is the older layout and the fallback. Either replaces a built-in shim of the
+  same module, silently, and only in part where the compiler inlines the
+  operation (ADR-0002, "Which shim is used"). A foreign that `Main` reaches and
+  nothing supplies stops `purejl`. `conformance/foreign-files/run.py` holds
+  this, on both lanes.
 - The core shims live as Haskell string lists, not in forked libraries
   ([ADR-0013](docs/design-decisions/0013-core-foreigns-in-the-backend.md)), so
   every shim edit costs a GHC rebuild. They are held to the package set in
@@ -300,6 +304,9 @@ separately**.
   `bin/conformance.sh`. `conformance/repr-canary` pins ADR-0001's
   representation table; `conformance/glassbox` regenerates Glassbox's
   conformance vectors on Julia and must match them byte for byte.
+- `conformance/foreign-files/run.py` (`--backend-jl` for both lanes): where a
+  module's foreign file is found, and what happens when there is none. Also run
+  by `bin/conformance.sh`.
 - `bin/demos.py`: **the demo lane** (November 2026). Rebuilds every example
   and holds the data file it writes to the committed copy the site draws
   from, exactly or within a stated tolerance. Two examples also run on Node and on the BEAM

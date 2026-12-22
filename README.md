@@ -165,9 +165,13 @@ A module with `foreign import`s needs a `Module_Name_foreign.jl` file.
 Shims for the core libraries are generated automatically. A project's own
 shim sits beside its `.purs` file, as `Foo.jl` next to `Foo.purs`, the way
 purs finds a co-located `Foo.js`. An `ffi-jl/` directory next to
-`spago.yaml` is the older layout and still works as a fallback. User shims
+`spago.yaml` is the older layout and still works as a fallback. A library's
+foreign, kept beside its `.purs`, travels with the library. User shims
 win over the built-ins, core modules included
-([ADR-0002](docs/design-decisions/0002-ffi-shim-doctrine.md)). Why the core shims
+([ADR-0002](docs/design-decisions/0002-ffi-shim-doctrine.md)). If `Main` reaches
+a module whose foreign file is in neither place and is not built in, `purejl`
+says where it looked and exits with status 1. Run it in the directory `purs` ran
+in. Why the core shims
 are in the compiler and not in forked libraries:
 [ADR-0013](docs/design-decisions/0013-core-foreigns-in-the-backend.md).
 
@@ -297,7 +301,7 @@ backwards — the PS caller re-inverts the foreign's sign convention).
 ### Programs that judge the backend — `conformance/`
 
 Run by `bin/conformance.sh`, beside the differential suite, and evidence of a
-different kind: neither entry compares two runs of a corpus written here.
+different kind from it.
 
 - **`conformance/glassbox`**: [Glassbox](https://github.com/afcondon/purescript-glassbox)'s
   unmodified core, compiled to Julia, regenerates its conformance vectors for
@@ -306,10 +310,14 @@ different kind: neither entry compares two runs of a corpus written here.
   answers on a second runtime.
 - **`conformance/repr-canary`**: pins ADR-0001's representation table, which
   every core shim is written against.
+- **`conformance/foreign-files`**: where `purejl` finds a user's or a library's
+  own foreign file, and what it does when there is none. The corpus is
+  FFI-free, so only this lane reaches past the built-in shims.
 
 ```bash
-conformance/run.py             # both
+conformance/run.py             # the first two
 conformance/run.py glassbox    # one
+conformance/foreign-files/run.py --backend-jl    # the third, on both lanes
 ```
 
 ### Smoke test — `test-project/`

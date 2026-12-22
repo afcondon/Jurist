@@ -16,18 +16,20 @@ module Language.PureScript.Julia.Make
 
 import Prelude
 
-import Control.Monad (forM, forM_, unless, when)
+import Control.Monad (filterM, forM, forM_, unless, when)
 import Data.Aeson (decodeFileStrict)
 import Data.Aeson.Types (parseMaybe)
 import Data.List (find)
 import qualified Data.Map.Strict as Map
-import Data.Maybe (catMaybes)
+import Data.Maybe (catMaybes, isJust)
 import qualified Data.Set as Set
 import qualified Data.Text as T
 import qualified Data.Text.IO as TIO
 import System.Directory (createDirectoryIfMissing, doesFileExist, copyFile)
-import System.FilePath ((</>), takeFileName, dropExtension)
+import System.Exit (exitFailure)
+import System.FilePath ((</>), dropExtension, takeFileName)
 import System.FilePath.Glob (glob)
+import System.IO (hPutStrLn, stderr)
 
 import qualified Language.PureScript as P
 import qualified Language.PureScript.CoreFn as CoreFn
@@ -73,27 +75,32 @@ compile opts = do
       TIO.writeFile outFile (moduleFile known cfModule)
       putStrLn $ "Compiled: " ++ T.unpack (jlModuleName mn)
 
-    -- Runtime + built-in FFI shims; user shims copied last so they win.
-    -- User foreigns are resolved per-module: co-located next to the .purs
-    -- (via CoreFn modulePath) first, then the legacy ffi-jl/ dir as fallback.
+    -- Foreigns: the built-in shims, then each module's user file over them
+    -- (ADR-0002, "Which shim is used").
     generateRuntime (outputDir opts)
     forM_ builtinForeigns $ \(name, content) ->
       TIO.writeFile (outputDir opts </> name) content
     forM_ mods (copyUserForeign (outputDir opts))
 
-    -- Warn about reachable modules with foreign imports but no shim on disk
+    -- A reachable module whose foreign nothing supplies. Every generated
+    -- module includes its foreign file, so under a Main this is a certain
+    -- failure when Julia loads it, and it is an error here instead. With no
+    -- Main there is no telling what a program will reach: a warning.
     let mainMod = find (\m -> CoreFn.moduleName m == P.ModuleName "Main") mods
         ordered = loadOrder mods mainMod
         byName = Map.fromList [(CoreFn.moduleName m, m) | m <- mods]
-    forM_ ordered $ \mn ->
-      forM_ (Map.lookup mn byName) $ \m ->
-        unless (null (CoreFn.moduleForeign m)) $ do
-          let shim = outputDir opts </> jlForeignFileName mn
-          exists <- doesFileExist shim
-          unless exists $
-            putStrLn $ "Warning: " ++ T.unpack (jlModuleName mn)
-                     ++ " has foreign imports but no " ++ takeFileName shim
-                     ++ " - provide one in ffi-jl/"
+        reachable = catMaybes [ Map.lookup mn byName | mn <- ordered ]
+    missing <- filterM (fmap not . foreignSupplied) reachable
+    let severity = maybe "Warning: " (const "Error: ") mainMod
+    forM_ missing $ \m -> do
+      let P.ModuleName name = CoreFn.moduleName m
+      hPutStrLn stderr $ severity ++ T.unpack name
+        ++ " has foreign imports and no Julia file for them. Looked for "
+        ++ foreignBeside m ++ " and " ++ foreignInFfiDirectory m
+        ++ ", from the directory purejl was run in."
+    case mainMod of
+      Just _ | not (null missing) -> exitFailure
+      _ -> pure ()
 
     -- Loader (deps-first include order) and entry point
     TIO.writeFile (outputDir opts </> "loader.jl") (loaderFile mods ordered byName)
@@ -181,35 +188,46 @@ loaderFile _mods ordered _byName = T.unlines $
   ]
   ++ [ "include(\"" <> T.pack (jlFileName mn) <> "\")" | mn <- ordered ]
 
--- | Copy the user-supplied FFI shim for a single module into the output
--- directory, named for the module's @include@ target (@jlForeignFileName@).
---
--- Resolution order, matching how purs locates a co-located @Foo.js@:
---
---   1. Co-located next to the @.purs@: @dropExtension (modulePath m) <> ".jl"@
---      (e.g. @src\/Runtime.purs@ -> @src\/Runtime.jl@). The backend is invoked
---      from the project root, so the relative @modulePath@ resolves directly.
---   2. Fallback to the legacy flat @ffi-jl\/\<jlForeignFileName mn>@ directory,
---      preserving back-compat for the examples and the conformance suite.
---
--- Modules with no foreign imports are skipped.
+-- | Where a module's own foreign file is: beside its @.purs@, as purs finds
+-- @Foo.js@ beside @Foo.purs@. CoreFn records the source path relative to the
+-- directory purs ran in, so purejl has to run in the same one. For a
+-- dependency the path reaches into its sources
+-- (@.spago\/p\/\<package>\/src\/...@), which is how a library carries one.
+foreignBeside :: CoreFn.Module CoreFn.Ann -> FilePath
+foreignBeside m = dropExtension (CoreFn.modulePath m) <> ".jl"
+
+-- | The older layout: one flat directory, always the taking program's.
+foreignInFfiDirectory :: CoreFn.Module CoreFn.Ann -> FilePath
+foreignInFfiDirectory m = "ffi-jl" </> jlForeignFileName (CoreFn.moduleName m)
+
+-- | The user's foreign file for a module, if there is one: beside the module
+-- first, then @ffi-jl\/@.
+userForeign :: CoreFn.Module CoreFn.Ann -> IO (Maybe FilePath)
+userForeign m = firstOf [foreignBeside m, foreignInFfiDirectory m]
+  where
+    firstOf [] = pure Nothing
+    firstOf (f : fs) = do
+      exists <- doesFileExist f
+      if exists then pure (Just f) else firstOf fs
+
+-- | Copy a module's user foreign, if it has foreign imports and there is such
+-- a file, under the name the generated module includes.
 copyUserForeign :: FilePath -> CoreFn.Module CoreFn.Ann -> IO ()
-copyUserForeign outDir m =
-  when (not (null (CoreFn.moduleForeign m))) $ do
-    let mn = CoreFn.moduleName m
-        dest = outDir </> jlForeignFileName mn
-        colocated = dropExtension (CoreFn.modulePath m) <> ".jl"
-        ffiFallback = "ffi-jl" </> jlForeignFileName mn
-    coloExists <- doesFileExist colocated
-    if coloExists
-      then do
-        copyFile colocated dest
-        putStrLn $ "FFI (user, co-located): " ++ takeFileName colocated
-      else do
-        fallbackExists <- doesFileExist ffiFallback
-        when fallbackExists $ do
-          copyFile ffiFallback dest
-          putStrLn $ "FFI (user, ffi-jl): " ++ takeFileName ffiFallback
+copyUserForeign outDir m = unless (null (CoreFn.moduleForeign m)) $ do
+  found <- userForeign m
+  forM_ found $ \f -> do
+    copyFile f (outDir </> jlForeignFileName (CoreFn.moduleName m))
+    putStrLn $ if f == foreignBeside m
+      then "FFI (user, beside the module): " ++ f
+      else "FFI (user, ffi-jl): " ++ takeFileName f
+
+-- | Whether anything supplies a module's foreigns. Asks the sources and never
+-- the output directory, which may hold a copy from an earlier build.
+foreignSupplied :: CoreFn.Module CoreFn.Ann -> IO Bool
+foreignSupplied m
+  | null (CoreFn.moduleForeign m) = pure True
+  | jlForeignFileName (CoreFn.moduleName m) `elem` map fst builtinForeigns = pure True
+  | otherwise = isJust <$> userForeign m
 
 -- | Runtime support module
 generateRuntime :: FilePath -> IO ()

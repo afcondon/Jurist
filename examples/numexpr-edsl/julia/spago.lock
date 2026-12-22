@@ -12,12 +12,10 @@
             "foldable-traversable",
             "integers",
             "maybe",
-            "numbers",
             "numexpr-core",
             "numexpr-solvers",
             "numexpr-staging",
             "prelude",
-            "record",
             "strings",
             "tuples"
           ]

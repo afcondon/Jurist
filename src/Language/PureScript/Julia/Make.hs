@@ -510,7 +510,7 @@ generateRuntime dir = TIO.writeFile (dir </> "purejl_runtime.jl") $ T.unlines
   , "# the laws demand JS ToInt32, and they hold exactly the semantics the"
   , "# Data_Int_Bits and Data_EuclideanRing shims hold for the oracle lane."
   , "_int32(n) = Base.Int(Base.reinterpret(Base.Int32, Base.UInt32(Base.mod(n, 4294967296))))"
-  , "_zshr(n1, n2) = Base.Int(Base.reinterpret(Base.UInt32, Base.Int32(_int32(n1))) >> (n2 & 31))"
+  , "_zshr(n1, n2) = _int32(Base.Int(Base.reinterpret(Base.UInt32, Base.Int32(_int32(n1))) >> (n2 & 31)))"
   , "# Euclidean division, matching Data_EuclideanRing_foreign.intDiv. A function"
   , "# rather than an inlined conditional so the divisor is evaluated once."
   , "_int_div(x, y) = y == 0 ? 0 : (y > 0 ? Base.fld(x, y) : -Base.fld(x, -y))"

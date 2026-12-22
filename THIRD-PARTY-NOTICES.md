@@ -14,7 +14,7 @@ Copyright lines are given as upstream writes them.
 | `src/Language/PureScript/Julia/Foreigns.hs` | the JavaScript foreign modules of 25 PureScript core libraries | BSD-3-Clause, MIT |
 | `_runtime_lazy` in `src/Language/PureScript/Julia/Make.hs` | the PureScript compiler | BSD-3-Clause |
 | `docs/design-decisions/README.md`, `CONTRIBUTING.md`, `.github/workflows/ci.yaml` (parts) | purescript-backend-wasm | MIT |
-| four `vendor/katex/` directories under `examples/` | KaTeX 0.16.11 | MIT; fonts SIL OFL 1.1 |
+| `examples/vendor/katex/` | KaTeX 0.16.11 | MIT; fonts SIL OFL 1.1 |
 | two compiled JavaScript bundles under `examples/` | the PureScript libraries compiled into them | see the table |
 
 The shims and the runtime are also written into the output of every program
@@ -190,24 +190,24 @@ SOFTWARE.
 
 ## KaTeX 0.16.11
 
-Identical copies of `katex.min.js`, `katex.min.css` and the `woff2` fonts are
-in:
+`katex.min.js`, `katex.min.css` and the `woff2` fonts are in
+`examples/vendor/katex`. Four pages use them:
 
-- `examples/dimensioned/dimensions-viz/vendor/katex`
-- `examples/numexpr-edsl/diff-viz/vendor/katex`
-- `examples/numexpr-edsl/roots-viz/vendor/katex`
-- `examples/petri-catlab/petri-viz/vendor/katex`
+- `examples/dimensioned/dimensions-viz/index.html`
+- `examples/numexpr-edsl/diff-viz/index.html`
+- `examples/numexpr-edsl/roots-viz/index.html`
+- `examples/petri-catlab/petri-viz/index.html`
 
 All of it is byte-identical to `dist/` in the npm package `katex@0.16.11`.
 
 - **Code and stylesheet:** MIT. Read from `LICENSE` at tag `v0.16.11`
   (`fbbea3573439d51e6568356f5886053b111b1f88`) of
-  <https://github.com/KaTeX/KaTeX>. A copy is beside each vendored copy.
+  <https://github.com/KaTeX/KaTeX>. A copy is beside them.
 - **Fonts:** SIL Open Font License 1.1. KaTeX's repository does not say this
   in its `LICENSE` or README; it is stated in the metadata of the font files
   themselves, and was read there. The notice and the licence text (from
   <https://openfontlicense.org/documents/OFL.txt>) are in `fonts/OFL.txt`
-  beside each copy.
+  beside them.
 
 ```text
 The MIT License (MIT)

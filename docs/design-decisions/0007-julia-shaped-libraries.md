@@ -308,3 +308,10 @@ packages for those four.
 A package cannot declare the Julia packages its foreign files import; the
 program's `julia-env/` supplies them, and the library's `spago.yaml` lists
 them in its description.
+
+> **Note, 2026-12-22.** Three more followed the same day: `migration-julia`
+> (`examples/catlab-migration/julia`), `pattern-julia`
+> (`examples/catlab-patterns/julia`) and `code-graph-julia`
+> (`examples/catlab-schema/julia`). The last holds its types and its binding
+> in one module, `Data.CodeGraph`, so unlike the others it has no FFI-free
+> half that could be taken alone.

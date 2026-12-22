@@ -81,16 +81,23 @@ jobs:
           node-version: "24"
 
       - name: Setup PureScript (purs + spago)
-        # purs pinned to the repo's compiler; spago is the next-gen (YAML)
-        # client this repo's spago.yaml targets.
-        run: npm install -g purescript@0.15.15 spago@latest
+        # purs: the version local work uses, and the lowest that package set
+        # 87.4.0 admits (its locks say >=0.15.17 <0.16.0). It is not the
+        # compiler purejl links as a library, which is v0.15.16 (stack.yaml).
+        # The two meet only at corefn.json: purs 0.15.17 writes it, purejl
+        # reads it with 0.15.16's decoder, and does not look at the version
+        # stamped in it. The conformance lane is what says that works, so move
+        # either one only with the lane green.
+        # spago: the next-gen (YAML) client, at the version local work uses.
+        run: npm install -g purescript@0.15.17 spago@1.0.5
 
       - uses: julia-actions/setup-julia@v2
         with:
-          # Pinned, like GHC, purs and the runner image. The examples' committed
-          # Manifest.toml files are resolved on 1.12, and the local gate runs
-          # 1.12.6 (quartermaster's nixpkgs julia-bin).
-          version: "1.12"
+          # Pinned to the patch, like GHC, purs, spago and the runner image:
+          # "1.12" takes the newest 1.12. This is the version the examples'
+          # committed Manifest.toml files were resolved on and the local gate
+          # runs (quartermaster's nixpkgs julia-bin).
+          version: "1.12.6"
 
       - uses: actions/setup-python@v5
         with:

@@ -45,8 +45,15 @@ examples/catlab-portable/*/ebin/
 # drifted from what today's packages compute. A pinned Manifest is what
 # makes "the data on the site is what this code produces" checkable.
 
-# The demo lane's logs
+# The lanes' logs (bin/lane.py); examples/.demo-logs/ was their name until
+# 2026-12-22
+.lane-logs/
 examples/.demo-logs/
+
+# conformance/: programs that judge the backend, run by conformance/run.py
+conformance/*/output/
+conformance/*/output-jl/
+conformance/*/.spago/
 
 # test-suite
 test-suite/output/

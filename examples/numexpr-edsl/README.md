@@ -202,7 +202,7 @@ Expected: the Lorenz orbit integrated by `integratePure` on the JS backend,
 ## Build & run — BEAM (the same denotation on Erlang)
 
 The `beam/` workspace runs `integratePure` on the Erlang VM via
-[`purs-backend-erl`](https://github.com/purerl/purescript) (stock `purs` →
+[`purs-backend-erl`](https://github.com/id3as/purescript-backend-erl) (stock `purs` →
 CoreFn → Erlang). Needs Erlang/OTP + `rebar3`/`erlc` on PATH. From `beam/`:
 
 ```bash
@@ -225,15 +225,15 @@ every number the BEAM printed and requires the same double as Node's.
 
 ## Build & run — Julia (all four increments)
 
-The Julia increments run under a **dedicated environment** in `julia/julia-env/`
-(`Manifest.toml` is gitignored, so resolve it once). Increments 1 & 2 use the
+The Julia increments run under a **dedicated environment** in `julia/julia-env/`,
+whose committed `Manifest.toml` pins every package. Increments 1 & 2 use the
 lightweight `RuntimeGeneratedFunctions`; increment 3 adds ModelingToolkit. Run
 everything **from `julia/`**:
 
 ```bash
 cd julia
 
-# one-time: resolve the MTK environment (heavy — pulls ~220 packages)
+# one-time: install the pinned MTK environment (heavy — pulls ~220 packages)
 julia --project=julia-env -e 'using Pkg; Pkg.instantiate()'
 
 # build the PureScript (compiles core too), emit CoreFn, generate Julia:
@@ -263,7 +263,7 @@ double-pendulum DAE, `constraints maintained through chaos (drift < 1e-6): true`
 ## Frontend (`viz/`)
 
 `viz/` is a standalone Hylograph (HATS) Halogen app — its **own** spago workspace
-(registry package set `77.5.0`, JS backend), independent of the purejl backend
+(registry package set `87.4.0`, JS backend), independent of the purejl backend
 build and connected only by the JSON the increment-4 run writes. It is a pure
 *player*: it loads `double-pendulum.json`, and each ~16ms tick advances a frame
 index and re-renders the two rods, three joints, and a fading trail of the second

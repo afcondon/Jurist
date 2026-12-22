@@ -22,7 +22,6 @@
             "prelude",
             "random",
             "transformers",
-            "tuples",
             "web-dom",
             "web-events",
             "web-html",

@@ -1,0 +1,11 @@
+repr-maybe-just:     ok
+repr-maybe-nothing:  ok
+repr-record-dict:    ok
+repr-record-bits:    ok
+repr-record-depth:   ok
+repr-record-toplevel: ok
+repr-newtype-erased: ok
+repr-effect-thunk:   ok
+repr-array-vector:   ok
+repr-object-read:    ok
+repr-canary: all representation contracts hold

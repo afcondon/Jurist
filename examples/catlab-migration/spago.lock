@@ -12,9 +12,9 @@
             "foldable-traversable",
             "maybe",
             "migration-core",
+            "migration-julia",
             "prelude",
-            "strings",
-            "tuples"
+            "strings"
           ]
         },
         "test": {
@@ -24,7 +24,19 @@
       "migration-core": {
         "path": "core",
         "core": {
+          "dependencies": []
+        },
+        "test": {
+          "dependencies": []
+        }
+      },
+      "migration-julia": {
+        "path": "julia",
+        "core": {
           "dependencies": [
+            "arrays",
+            "effect",
+            "migration-core",
             "prelude"
           ]
         },

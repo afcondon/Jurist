@@ -205,7 +205,7 @@ read a record: `o["k"]`, `haskey(o, "k")`, `get(o, "k", default)`; and
 `keys(o)`, `length(o)` and `for (k, v) in o` walk it in JavaScript's order.
 It is read-only. To hand an object back, return a `Dict{String,Any}`: every
 `Json` and `Object` shim accepts one (its keys are then taken sorted). The
-representation canary (`examples/repr-canary`) pins all of this.
+representation canary (`conformance/repr-canary`) pins all of this.
 
 ## Testing
 
@@ -279,6 +279,24 @@ The suite has already paid for itself: it caught an inverted
 length-tiebreak in `ordArrayImpl` (prefix-equal arrays compared
 backwards — the PS caller re-inverts the foreign's sign convention).
 
+### Programs that judge the backend — `conformance/`
+
+Run by `bin/conformance.sh`, beside the differential suite, and evidence of a
+different kind: neither entry compares two runs of a corpus written here.
+
+- **`conformance/glassbox`**: [Glassbox](https://github.com/afcondon/purescript-glassbox)'s
+  unmodified core, compiled to Julia, regenerates its conformance vectors for
+  every machine; each file must be byte-identical to the one Node generated.
+  This is the family's claim on a real library: one typed model, the same
+  answers on a second runtime.
+- **`conformance/repr-canary`**: pins ADR-0001's representation table, which
+  every core shim is written against.
+
+```bash
+conformance/run.py             # both
+conformance/run.py glassbox    # one
+```
+
 ### Smoke test — `test-project/`
 
 The smallest end-to-end check. No gate runs it:
@@ -303,13 +321,16 @@ bin/demos.py                 # every example
 bin/demos.py petri-catlab    # one
 ```
 
-### Glassbox on Julia — `examples/glassbox/`
+`bin/demos.py` is a table of examples, and `conformance/run.py` a table of
+programs that judge the backend. How an entry is built, run and compared is
+one engine, `bin/lane.py`, which takes its table from the caller.
 
-[Glassbox](https://github.com/afcondon/purescript-glassbox)'s unmodified
-core, compiled to Julia, regenerates its conformance vectors for every
-machine; each file must be byte-identical to the one Node generated. This is
-the family's claim on a real library: one typed model, the same answers on a
-second runtime.
+Every lane compiles with `bin/purejl`, which is this checkout's build unless
+`PUREJL` names another binary, and prints which one it was:
+
+```bash
+PUREJL=/path/to/purejl bin/demos.py    # hold the examples to a release
+```
 
 ### An integrator written in PureScript — `examples/staged-integrator/`
 

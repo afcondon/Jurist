@@ -9,12 +9,12 @@ package:
   dependencies:
     - answer
     - migration-core
+    - migration-julia
     - prelude
     - effect
     - console
     - arrays
     - maybe
-    - tuples
     - strings
     - foldable-traversable
 workspace:

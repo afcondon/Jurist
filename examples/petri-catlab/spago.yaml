@@ -14,8 +14,6 @@ package:
     - effect
     - console
     - arrays
-    - maybe
-    - tuples
     - strings
     - foldable-traversable
     - numbers

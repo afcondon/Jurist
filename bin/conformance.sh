@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Conformance lane (ADR-0002, ADR-0004): the mechanical gate for any change to
 # the code generator, the runtime, or a core shim. Runs the representation
-# canary and the cross-backend differential suite; exits non-zero if either
-# drifts. CI calls this; a contributor can run it locally before pushing.
+# canary, a library's own conformance vectors and the cross-backend
+# differential suite; exits non-zero if any drifts. CI calls this; a
+# contributor can run it locally before pushing.
 #
 # Jurist has TWO implementations (ADR-0009), and the lanes below answer
 # different questions:
@@ -11,7 +12,8 @@
 #      diffed byte-for-byte, through the ORACLE (`purejl`). Answers "does this
 #      mean the same thing on both runtimes?", and is what any correctness
 #      claim rests on. The representation canary guards the ADR-0001 table it
-#      depends on.
+#      depends on, and Glassbox's vectors hold a real library to answers a
+#      third party committed (both in conformance/, run by conformance/run.py).
 #   2. The OPTIMIZER lane — backend-jl/ consuming
 #      purescript-backend-optimizer's IR. Same corpus, different path through
 #      the compiler.
@@ -20,25 +22,26 @@
 #      diverged by two symbols, and only a red CI found it; the cheap gate is
 #      to assert the second copy does not exist.
 #
-# Prereqs on PATH: stack, purs, spago, julia, node, python3.
+# Prereqs on PATH: stack, purs, spago, julia, node, git, python3.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-echo "==> building purejl (stack)"
-stack build
+# bin/purejl is the compiler every step below runs. PUREJL names a prebuilt
+# one, and then nothing is built and this gate vouches for that binary, not for
+# the sources here; the lines it prints say which.
+if [[ -z "${PUREJL:-}" ]]; then
+  echo "==> building purejl (stack)"
+  stack build
+fi
+echo "==> the compiler under test"
+bin/purejl --which
 
-echo "==> representation canary (examples/repr-canary)"
-(
-  cd examples/repr-canary
-  spago build
-  stack exec --stack-yaml "$ROOT/stack.yaml" purejl -- output output-jl
-  out="$(julia output-jl/main.jl)"
-  echo "$out"
-  grep -q "all representation contracts hold" <<<"$out" \
-    || { echo "::error::representation canary failed"; exit 1; }
-)
+# The representation canary and Glassbox's vectors. --strict: an entry that
+# does not run fails this gate, here as on CI.
+echo "==> library conformance (conformance/)"
+conformance/run.py --strict
 
 echo "==> differential suite (test-suite)"
 (

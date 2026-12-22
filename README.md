@@ -191,7 +191,7 @@ mangled by `toJuliaIdent` and `identToJlName`
 | in PureScript | in the shim | rule |
 |---|---|---|
 | `exit'`, `go''` | `exit′`, `go′′` | each `'` becomes U+2032 PRIME (`\prime<tab>` in the REPL) |
-| `end`, `type`, `nothing`, `in` | `end_`, `type_`, `nothing_`, `in_` | a Julia keyword or unassignable name gets a trailing `_` |
+| `end`, `type`, `nothing`, `in` | `end_`, `type_`, `nothing_`, `in_` | a Julia keyword or unassignable name gets a trailing `_`, and so does one already followed by underscores (`end_` is `end__`), so that no two names meet |
 | `a.b`, `x-y` | `a_b`, `x_y` | `.` and `-` become `_` |
 | `$x` | `_dollar_x` | `$` becomes `_dollar_` |
 | a name starting with `_psmod_` or `_ps_` | `_psmod__…`, `_ps__…` | an extra `_`, keeping the generator's namespaces apart |

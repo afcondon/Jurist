@@ -703,8 +703,15 @@ jlIdent (Ident s) =
   let
     name = mangle s
   in
-    if isJuliaReserved name then name <> "_"
+    -- A reserved word followed by underscores is escaped too, or `as` would
+    -- become the name a user's own `as_` already has.
+    if isJuliaReserved (dropTrailingUnderscores name) then name <> "_"
     else escapeReserved moduleAliasPrefix (escapeReserved genPrefix name)
+
+dropTrailingUnderscores :: String -> String
+dropTrailingUnderscores name = case String.stripSuffix (String.Pattern "_") name of
+  Just shorter -> dropTrailingUnderscores shorter
+  Nothing -> name
 
 -- | Push an identifier out of a reserved prefix by doubling the separator:
 -- | `_ps_x` becomes `_ps__x`, which no generated name can be.

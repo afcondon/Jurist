@@ -7,7 +7,8 @@
 -- underscores (@Data.Array@ -> @Data_Array@). Identifiers keep their
 -- camelCase; primes become the unicode prime character (a legal Julia
 -- identifier char, idiomatic for derivatives), and Julia reserved words
--- get an underscore suffix.
+-- get an underscore suffix (as does such a word already followed by
+-- underscores, so that no two names meet).
 --
 module Language.PureScript.Julia.CodeGen.Common
   ( jlModuleName
@@ -139,7 +140,14 @@ toJuliaIdent v = case uncons v of
 identToJlName :: Ident -> Text
 identToJlName ident =
   let name = toJuliaIdent (runIdent' ident)
-  in if nameIsJuliaReserved name
+  -- Escaping a reserved word must be INJECTIVE. An underscore on the word
+  -- alone is not: `as` became `as_`, which is also what a user's own `as_` is
+  -- called, and one of the two silently became the other. So the underscore
+  -- goes on every name that is a reserved word followed by underscores: `as`
+  -- -> `as_`, `as_` -> `as__`. The word itself is escaped as it always was,
+  -- which the core shims rely on (`while_`). backend-jl's `jlIdent` does the
+  -- same. (Pythia found it, in its own keywords.)
+  in if nameIsJuliaReserved (T.dropWhileEnd (== '_') name)
      then name <> "_"
      -- Keep the module-alias namespace disjoint from the user namespace: an
      -- identifier that would otherwise land in it is pushed out by an extra

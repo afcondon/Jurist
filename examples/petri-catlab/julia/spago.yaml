@@ -1,0 +1,11 @@
+package:
+  name: petri-julia
+  description: >
+    The Julia denotation of the typed Petri-net surface (petri-core): the
+    vector field AlgebraicPetri derives from a net, and its solution. The
+    Julia foreign file sits beside its .purs. A taker's Julia environment must
+    provide AlgebraicPetri, LabelledArrays and OrdinaryDiffEq.
+  dependencies:
+    - effect
+    - petri-core
+    - prelude

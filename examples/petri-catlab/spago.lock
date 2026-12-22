@@ -13,6 +13,7 @@
             "maybe",
             "numbers",
             "petri-core",
+            "petri-julia",
             "prelude",
             "strings",
             "tuples"
@@ -33,6 +34,19 @@
             "prelude",
             "strings",
             "tuples"
+          ]
+        },
+        "test": {
+          "dependencies": []
+        }
+      },
+      "petri-julia": {
+        "path": "julia",
+        "core": {
+          "dependencies": [
+            "effect",
+            "petri-core",
+            "prelude"
           ]
         },
         "test": {

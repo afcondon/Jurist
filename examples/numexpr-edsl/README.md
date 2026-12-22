@@ -8,8 +8,8 @@ is slow and opaque to Julia's specializer).
 The description is **backend-agnostic** and the denotations are separate, so the
 *same* typed system runs on more than one runtime — "one description, many
 denotations". The example is split into five spago workspaces, one per runtime (Julia, Node,
-the BEAM, Python) and one for the frontend, over three library packages that
-have no `Main` (`core`, `interpreter`, `staging`):
+the BEAM, Python) and one for the frontend, over four library packages that
+have no `Main` (`core`, `interpreter`, `staging`, `solvers`):
 
 ```
 numexpr-edsl/
@@ -33,11 +33,17 @@ numexpr-edsl/
           Data.NumExpr.Julia    (JExpr builders, compile, evalBatch)
           Data.Simulation.Julia (compile, simulate, threaded sweep, trajectory)
           Each module's Julia foreign file sits beside its .purs.
-  julia/  numexpr-edsl — the Julia (purejl) denotation. Depends on core, adds:
+  solvers/ numexpr-solvers — the Julia denotations that hand a description to a
+          Julia library. Depends on core and staging:
           Data.SystemSpec.Julia (native fused RGF + RK4 — Field/compileField/integrate)
           Data.MTKSystem        (ModelingToolkit: analytic Jacobian, stiff solve)
           Data.DAESystem        (index-1 DAEs: the double pendulum)
-          ffi-jl/, julia-env/, bench/
+          Data.Differentiate    (Symbolics: derivatives, as LaTeX)
+          Data.Roots            (certified root enclosures)
+          Data.Optimize         (JuMP: a proven optimum)
+          Its spago.yaml lists the Julia packages a taker must provide.
+  julia/  numexpr-edsl — the program on Julia (purejl): Main, VerbsDemo and the
+          Data.Verbs that answers `Computed`; julia-env/, bench/
   node/   numexpr-node — the Node/JS denotation. Depends only on core; runs
           integratePure on the stock JavaScript backend.
   beam/   numexpr-beam — the BEAM/Erlang denotation. Depends only on core; runs
@@ -222,7 +228,7 @@ every number the BEAM printed and requires the same double as Node's.
 The Julia increments run under a **dedicated environment** in `julia/julia-env/`
 (`Manifest.toml` is gitignored, so resolve it once). Increments 1 & 2 use the
 lightweight `RuntimeGeneratedFunctions`; increment 3 adds ModelingToolkit. Run
-everything **from `julia/`** so the shims in `ffi-jl/` are picked up:
+everything **from `julia/`**:
 
 ```bash
 cd julia
@@ -252,7 +258,7 @@ double-pendulum DAE, `constraints maintained through chaos (drift < 1e-6): true`
 > `structural_simplify` → `mtkcompile`, a single merged operating-point map for
 > `ODEProblem`) and — importantly — `mtkcompile` may reorder the unknowns, so the
 > shim reads results back by **symbolic index** (`sol[var]`), never positionally.
-> See `julia/ffi-jl/Data_MTKSystem_foreign.jl` for the validated incantations.
+> See `solvers/src/Data/MTKSystem.jl` for the validated incantations.
 
 ## Frontend (`viz/`)
 

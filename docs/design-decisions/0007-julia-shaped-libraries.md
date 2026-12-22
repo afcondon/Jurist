@@ -293,3 +293,18 @@ claim):
   `moduleGraph` against a `Deferred`-answering `Data.Verbs`. Output verified
   byte-identical between Node and the BEAM (the new stubs avoid `show`ing
   floats, dodging purerl's verbose float rendering).
+
+## Addendum (2026-12-22): library modules apart from programs
+
+The Julia denotations that other code could take are now packages of their
+own, with no `Main` and no `Data.Verbs`: `st-numeric`
+(`examples/st-number-vector/numeric`), `quantity-julia`
+(`examples/dimensioned/julia`), `petri-julia` (`examples/petri-catlab/julia`)
+and `numexpr-solvers` (`examples/numexpr-edsl/solvers`). The workspace that
+held each one keeps the program and takes the package by path. Where the
+sections above say a `julia` workspace holds the foreign half, read these
+packages for those four.
+
+A package cannot declare the Julia packages its foreign files import; the
+program's `julia-env/` supplies them, and the library's `spago.yaml` lists
+them in its description.

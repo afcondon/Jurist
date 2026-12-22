@@ -1,0 +1,36 @@
+TEST json-null: null
+TEST json-num-int-valued: 500.0
+TEST json-num-frac: 123.25
+TEST json-num-neg: -0.5
+TEST json-num-small: 1e-9
+TEST json-num-mu: 0.000954
+TEST json-str-escapes: "line\nquote\"back\\slash\ttab"
+TEST json-nested: {"xs":[1.0,false,null],"o":{"k":"v"}}
+TEST parse-roundtrip-nested: Right: {"xs":[1.0,false,null],"o":{"k":"v"}}
+TEST parse-whitespace: Right: {"a":[1.5,true]}
+TEST parse-escapes: Right: "a\nb\"c\\d"
+TEST parse-err-trailing: Left: trailing input at position 5
+TEST parse-err-unterminated: Left: expected , or } in object at position 6
+TEST parse-err-bad-escape: Left: unsupported escape (canonical subset has no \u) at position 2
+TEST enc-RequestSweep: {"tag":"RequestSweep","aMin":0.3,"aMax":0.85,"eMin":0.0,"eMax":0.35,"cols":320.0,"rows":200.0,"horizonPeriods":500.0,"mu":0.000954,"withFli":true}
+TEST enc-RequestTrajectory: {"tag":"RequestTrajectory","a":0.4806,"e":0.12,"horizonPeriods":50.0,"mu":0.000954,"frameStride":4.0}
+TEST enc-CancelSweep: {"tag":"CancelSweep"}
+TEST enc-SweepRows: {"tag":"SweepRows","rowStart":17.0,"rows":[[500.0,123.25,-0.5],[1e-9,42.0,0.125]]}
+TEST enc-SweepDone: {"tag":"SweepDone","elapsedMs":4211.5}
+TEST enc-TrajFrames: {"tag":"TrajFrames","frames":[{"t":0.0,"x":0.4806,"y":0.0,"vx":0.0,"vy":1.602,"jacobi":3.0124},{"t":0.25,"x":0.4791,"y":0.1183,"vx":-0.191,"vy":1.588,"jacobi":3.0124}]}
+TEST enc-TrajDone: {"tag":"TrajDone"}
+TEST enc-ProtocolError: {"tag":"ProtocolError","message":"unknown tag \"Zap\""}
+TEST rt-RequestSweep: Right: {"tag":"RequestSweep","aMin":0.3,"aMax":0.85,"eMin":0.0,"eMax":0.35,"cols":320.0,"rows":200.0,"horizonPeriods":500.0,"mu":0.000954,"withFli":true}
+TEST rt-RequestTrajectory: Right: {"tag":"RequestTrajectory","a":0.4806,"e":0.12,"horizonPeriods":50.0,"mu":0.000954,"frameStride":4.0}
+TEST rt-CancelSweep: Right: {"tag":"CancelSweep"}
+TEST rt-SweepRows: Right: {"tag":"SweepRows","rowStart":17.0,"rows":[[500.0,123.25,-0.5],[1e-9,42.0,0.125]]}
+TEST rt-TrajFrames: Right: {"tag":"TrajFrames","frames":[{"t":0.0,"x":0.4806,"y":0.0,"vx":0.0,"vy":1.602,"jacobi":3.0124},{"t":0.25,"x":0.4791,"y":0.1183,"vx":-0.191,"vy":1.588,"jacobi":3.0124}]}
+TEST rt-ProtocolError: Right: {"tag":"ProtocolError","message":"boom"}
+TEST dec-unknown-tag: Left: unknown ClientMsg tag: Zap
+TEST dec-missing-field: Left: missing field: e
+TEST dec-not-json: Left: expected a value at position 0
+TEST dec-non-integer: Left: expected an integer
+TEST dyn-initial-state: 0.421974 0.0 0.0 1.204580182290187
+TEST dyn-rk4-1000-steps: -0.23726333975099406 0.48417901623206716 -0.6724865107873416 -0.3062185620791828
+TEST dyn-jacobi-0: 3.454780894641667
+TEST dyn-jacobi-drift-1000: -1.2465584120491258e-12

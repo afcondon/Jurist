@@ -13,6 +13,7 @@ package:
     - console
     - numbers
     - quantity-core
+    - quantity-julia
     - strings
 workspace:
   packageSet:

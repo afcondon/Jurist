@@ -49,3 +49,15 @@ would otherwise be a use-before-definition error.
 - **Lean on Julia's package/precompilation machinery.** Out of scope for a code
   generator emitting a flat tree; `include`-based loading is simpler and has no
   packaging prerequisites.
+
+> **Note, 2026-12-22.** The decision stands, with three later changes.
+>
+> - Imports are bound to a reserved alias, `import ..Data_Array as
+>   _psmod_Data_Array`, so a user's name cannot collide with a module's
+>   (`33e96e9`, 2026-07-31).
+> - In `purejl`, only recursive *values* go through `_runtime_lazy`. A recursive
+>   function is a Julia method and needs no thunk
+>   ([0010](0010-saturated-calls-and-inliner.md)).
+> - `backend-jl` emits one program per entry module and leaves out bindings
+>   that entry cannot reach ([0009](0009-two-implementations.md)). "Loads
+>   everything when there is no `Main`" is about `purejl`.

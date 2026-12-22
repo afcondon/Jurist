@@ -56,8 +56,15 @@ call with k ≥ n arguments becomes `_ps_sat_f(a1, .., an)`, across modules
   `String` is `*`, `unsafeIndex` is 1-based, and `Data.Int.Bits` covers
   `and`/`or`/`xor`. Each means what the `*_foreign.jl` shim it bypasses
   means.
-- Saturated constructors are built in place: `PSData(..)`, a `Dict`, or the
+- Saturated constructors are built in place: `PSData(..)`, ~~a `Dict`,~~ or the
   argument itself for a newtype.
+
+  > **Note, 2026-12-22.** The `Dict` was for a typeclass dictionary's
+  > constructor. `purs` 0.15 emits that constructor as a newtype over a record
+  > literal, so it is erased, and the dictionary is the `PSRecord` of
+  > [0012](0012-records-as-named-tuples.md). The generator still has the two
+  > branches that write a `Dict` (`CtorDict` in `CodeGen.hs`). No module of the
+  > test suite's output takes either.
 
 **Generated names.** The new methods live in `_ps_`, the namespace
 `backend-jl` already reserves. `purejl` did not escape it, so the two lanes

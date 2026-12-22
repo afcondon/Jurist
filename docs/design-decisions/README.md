@@ -80,15 +80,15 @@ with the corpus).
 
 Since 2026-07-31 the repo holds a **second implementation**, `backend-jl/` — a
 PureScript consumer of `purescript-backend-optimizer`'s IR ([0009](0009-two-implementations.md)).
-`purejl` remains the correctness oracle; the second lane exists so the two can
-be diffed against each other over the same corpus, and so TCO, inlining and
+`purejl` remains the correctness oracle. Both are diffed against JavaScript over
+the same corpus. The second lane exists for that, and so that TCO, inlining and
 dead-code elimination are tracked upstream rather than re-solved three times
 across the backend family.
 
 The authoritative, up-to-date status lives in the repo
 [`README.md`](../../README.md); these records capture *why* the backend is
-shaped the way it is. Frontiers not yet decided or still proposed (a real
-`Data.String.Regex`, mutual-recursion trampolining, QuickCheck same-seed
-differential fuzzing, the Julia-shaped-library tiers in
-[`../julia-shaped-libraries.md`](../julia-shaped-libraries.md)) will get
-records as they are settled.
+shaped the way it is. Not yet decided, or decided and not built: a real
+`Data.String.Regex`, mutual recursion in `purejl` (`backend-jl` has it,
+[0009](0009-two-implementations.md)), and same-seed differential fuzzing
+([0008](0008-differential-fuzzing.md)). They will get records, or have theirs
+updated, as they are settled.

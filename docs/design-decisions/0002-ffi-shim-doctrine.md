@@ -14,7 +14,8 @@ A PureScript module with `foreign import`s needs a Julia counterpart
    convention a PS caller re-inverts). The reference JS foreign modules in
    `.spago/p/` are the ground truth.
 2. **Leaking the representation.** [0001](0001-runtime-representation.md)
-   encodes ADTs as tag-tuples and records as `Dict{String,Any}`. A shim that
+   encodes ADTs as ~~tag-tuples and records as `Dict{String,Any}`~~ `PSData` and
+   records as `PSRecord` (since October and November 2026). A shim that
    writes `("Nothing",)` or `Dict{String,Any}("l"=>…)` by hand couples user
    code to a compiler-internal encoding that may change, and undercuts the
    uniformity that makes a PS-skinned polyglot system worth building.
@@ -55,13 +56,15 @@ and Julia-shaped-library** shims.
 
 - The tension dissolves: after compilation `Just`, `Nothing`, and a
   record-builder lambda are *ordinary Julia closures living in the Julia
-  runtime* (`Just = (v0) -> ("Just", v0)` in the generated `Data_Maybe.jl`).
+  runtime* (~~`Just = (v0) -> ("Just", v0)`~~ a closure returning a `PSData`, in
+  the generated `Data_Maybe.jl`).
   Julia runs the whole computation and calls the handed-in closure to assemble
   the result — no interpreter round-trip, no re-boxing across the seam. The
   doctrine strengthens to **"constructors across, handles back."**
 - A change to the ADT/record encoding (e.g. a future move to struct ADTs)
   breaks only the co-maintained core shims, never user code.
-- Verified in `examples/st-number-vector` (`Data.STMatrix`'s `cholesky`
+- Verified in `examples/st-number-vector` (the library is its `numeric/`
+  package, `st-numeric`, since 2026-12-22; `Data.STMatrix`'s `cholesky`
   returning `Maybe` and `lu` returning a record); the indefinite-matrix case
   yields `Nothing` with no hand-written tag-tuple anywhere in the shim.
 
@@ -112,7 +115,8 @@ a `Vector`) and `Base.error`s on any drift. Verified: a deliberately corrupted
 expectation aborts the run with a non-zero exit and a `REPRESENTATION DRIFT`
 message. If `purejl` ever changes an encoding, this fails first and loudly,
 forcing a conscious update of the co-maintained shims rather than letting
-hand-written FFI break silently. It belongs in the CI conformance lane.
+hand-written FFI break silently. ~~It belongs in the CI conformance lane.~~ It is
+in the CI conformance lane (note of 2026-12-22 below).
 
 > **Note, 2026-11-19.** The shapes listed above are those of June
 > 2026. Since the 2026-10-26 amendment to
@@ -124,11 +128,59 @@ hand-written FFI break silently. It belongs in the CI conformance lane.
 > moved beside their modules). The doctrine is unchanged:
 > a user shim still never builds or inspects either.
 
+> **Note, 2026-12-22.** A record is no longer a `Dict{String,Any}` either: since
+> 2026-11-27 it is a `PSRecord` ([0012](0012-records-as-named-tuples.md)), and
+> the canary asserts that.
+
 > **Note, 2026-12-22.** The canary moved again the same day, with its shim,
 > from `examples/repr-canary` to `conformance/repr-canary`: it judges the
 > backend and is not an example of using it. `conformance/run.py` runs it,
 > inside `bin/conformance.sh`, and holds its whole output to a committed
 > transcript.
+
+> **Note, 2026-12-22. This repository's own shims do not all follow the rule
+> for records.** The Decision says a shim that produces a record is handed a
+> builder. Two library shims under `examples/` return a literal
+> `Dict{String,Any}` instead: `Data.MTKSystem` (`validateUnits`) and
+> `Data.Simulation.Julia` (its outcome, sweep and frames). The second also
+> reads its argument by field name, `spec["inputs"]`. Later records allow both:
+> [0012](0012-records-as-named-tuples.md) keeps a `Dict` valid wherever a
+> record is read and keeps `rec["x"]` working, and the root README tells shim
+> authors to hand a JSON object back as a `Dict`. So for *records* the rule in
+> force is weaker than the one written above: reading by field name and
+> returning a `Dict` are supported, and what a shim must not do is test for
+> `Dict` or assign into a record it was given. No record states that as a
+> decision. For *ADTs* the rule stands as written, and no shim outside the core
+> set and the canary builds or tests a `PSData`.
+
+## Which shim is used: a package's own `.jl` replaces the backend's
+
+> **Note, 2026-12-22.** This was true and unrecorded. `purejl` writes its
+> built-in shims into the output directory first and copies user foreigns over
+> them (`compile` and `copyUserForeign` in `Make.hs`). For each module that has
+> foreign imports, the first of these that exists is used:
+>
+> 1. **`<file>.jl` beside the `.purs`**, found from the source path CoreFn
+>    records for the module: `src/Data/Foo.purs` takes `src/Data/Foo.jl`, and
+>    `src/Main.purs` takes `src/Main.jl`. Since 2026-06-19 (`9422181`).
+> 2. **`ffi-jl/<Module_Name>_foreign.jl`**, the older layout. `Main`'s is
+>    `Main__foreign.jl`, because the module is named `Main_` in Julia.
+> 3. **The built-in shim** of that module name, if there is one.
+>
+> Both paths are relative to the directory `purejl` is run in. For the first
+> that is harmless, since the recorded path starts from the same directory and
+> reaches into a dependency's sources (`.spago/p/<package>/src/…`). The second
+> is always the *taking program's* `ffi-jl/`, never a dependency's, so a
+> library must keep its `.jl` beside its `.purs`.
+>
+> **The hazard.** The rule applies to every module, core ones included. A
+> dependency that ships a `.jl` beside a core module's source, or a program with
+> a `Data_Array_foreign.jl` in `ffi-jl/`, replaces that core shim for the whole
+> program. Checked on 2026-12-22 with a `Data.Unit` that carried its own `.jl`:
+> it won, by either route. `purejl` prints the line it prints for every user
+> foreign (`FFI (user, co-located): Unit.jl`) and nothing says that a built-in
+> was replaced. No gate covers the lookup order as such, and the conformance
+> claims are about the built-in shims only.
 
 ## Alternatives considered
 

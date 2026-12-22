@@ -50,6 +50,8 @@ not trampolined** — it matches the JS backend, where `MonadRec` /
 ## Consequences
 
 - Self-recursive tail loops run in constant stack; verified to 10⁸ iterations.
+  _(2026-12-22: by hand, then and again today, for a top-level loop and a local
+  `go`. The corpus gates 10⁶.)_
 - Unbounded *mutual* recursion can still overflow the Julia stack. This is a
   documented v1 limitation with an in-language escape hatch (`MonadRec`),
   identical to the JS backend's posture — so it is a parity, not a regression.
@@ -66,6 +68,10 @@ not trampolined** — it matches the JS backend, where `MonadRec` /
 > self-loop (`TCOMutRec`'s `tco1`). `purejl` itself is unchanged; this note
 > records that the decision above is now a statement about the oracle lane
 > rather than about Jurist as a whole.
+>
+> **Note, 2026-12-22.** The join point stopped escaping `backend-jl` later that
+> same day (`bf7a93a`; [0009](0009-two-implementations.md) describes it). It
+> still escapes `purejl`, as all mutual recursion does.
 
 ## Alternatives considered
 

@@ -101,8 +101,8 @@ The corpus exercises it at 10⁶ depth; no gate runs it deeper.
 
 - Mutual recursion is not trampolined *by `purejl`* (matches the JS backend,
   where `MonadRec` is the idiom for unbounded non-self recursion). The
-  `backend-jl` lane below does trampoline the direct case; what still escapes
-  both is a join point — a member defined in a `where` nested inside another.
+  `backend-jl` lane does, including a member defined in a `where` nested inside
+  another ([ADR-0009](docs/design-decisions/0009-two-implementations.md)).
 - Int is `Int64`, not wrapped to 32-bit JS semantics (`Data.Int.Bits`
   and `Data.Int.pow` do apply JS `ToInt32` wrapping).
 - `Data.String.CodeUnits` treats "code units" as codepoints (Julia
@@ -244,13 +244,16 @@ The deliberate divergences live in `test-suite/divergences.json`, the
 ledger. Each entry records the JS value, this backend's value and a cause,
 and a ledgered line passes only if both values are exactly the recorded
 ones. A value that moves is a MISMATCH; an entry that is no longer needed is
-STALE; both fail the run. The causes are:
+STALE; both fail the run. (One hole: an entry stays unreported if it was the JS
+value that moved to meet ours. See the 2026-12-22 note in
+[ADR-0004](docs/design-decisions/0004-differential-conformance.md).) The causes are:
 
 - `INT32-WRAP`: JS wraps every Int operation to 32 bits, and Julia's `Int`
   is 64-bit, so the JS values are the overflowed ones.
 - `ASTRAL`: JS counts UTF-16 code units; Julia counts code points. The two
   agree on text in the Basic Multilingual Plane.
-- `REM-ZERO`: `Int.rem x 0` is `NaN` on JS, which is not an Int at all.
+- `REM-ZERO`: `Int.rem x 0` was `NaN` on JS, which is not an Int at all. With
+  `integers` 6.0.2 it is 0, as here, so the one entry is no longer needed.
 - `STACK`: JS captures a stack when an `Error` is constructed; Julia has one
   only once an exception is raised.
 

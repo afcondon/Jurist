@@ -70,7 +70,9 @@ run each module on Node **and** on Julia (via `purejl`), and diff every
 >
 > The same day the judge took Pythia's three later checks: a test name printed
 > twice, a module that printed no `TEST` line, and lines split at `\n` only
-> each used to let a wrong output pass.
+> each used to let a wrong output pass. `test-suite/test_ledger.py` holds one
+> negative control for each hole closed so far, and the gate runs it before
+> the suite.
 
 ## Alternatives considered
 

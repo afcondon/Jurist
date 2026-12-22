@@ -1118,7 +1118,11 @@ genEffect env te@(TcoExpr _ syn) = case syn of
   PrimEffect (EffectRefWrite a b) -> do
     r <- genExpr env a
     v <- genExpr env b
-    pure ("begin (" <> r <> ")[1] = " <> v <> "; nothing end")
+    -- The write's value is what was written, as an assignment's is in both
+    -- languages. The optimizer rewrites `Ref.modify f r` to a read and this
+    -- write and takes the write's value as the result, so ending the block in
+    -- `nothing` made `Ref.modify` return `nothing`.
+    pure ("begin (" <> r <> ")[1] = " <> v <> " end")
 
   -- Anything else evaluates to an `Effect a` value, which is a thunk: force it.
   _ -> do

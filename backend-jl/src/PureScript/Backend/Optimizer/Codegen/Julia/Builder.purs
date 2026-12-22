@@ -8,6 +8,9 @@
 -- | modules, merges default + external inline directives, and folds the
 -- | optimizer's @buildModules@ over them, handing each optimized 'BackendModule'
 -- | to our codegen via 'onCodegenModule'.
+-- |
+-- | Copyright © 2022 Arista Networks, Inc. MIT licence; the full notice is in
+-- | THIRD-PARTY-NOTICES.md at the root of this repository.
 module PureScript.Backend.Optimizer.Codegen.Julia.Builder where
 
 import Prelude

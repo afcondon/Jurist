@@ -10,6 +10,9 @@
 -- | It also writes the two files Jurist's output tree needs and the Python lane
 -- | had no counterpart for (ADR-0006): a `loader.jl` of topologically-ordered
 -- | `include`s, and a `main.jl` entry point.
+-- |
+-- | The argument record is adapted from backend-es's `Main.purs`, copyright
+-- | © 2022 Arista Networks, Inc., MIT licence: see THIRD-PARTY-NOTICES.md.
 module Main where
 
 import Prelude

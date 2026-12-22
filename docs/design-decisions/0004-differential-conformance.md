@@ -84,6 +84,14 @@ run each module on Node **and** on Julia (via `purejl`), and diff every
 > "finite, enumerated, machine-checked" describes the ledger, not everything
 > that differs.
 
+> **Note, 2026-12-22 (later).** All of those are in the ledger or closed. The
+> ties were a shim bug and are fixed. The rest have tests in
+> `Test.ForeignObjects` and the new `Test.ReferenceEdges`, and entries under
+> `RECORD-ORDER`, `INHERITED-NAME`, `NULL-STOP` and `COLLATION`. So the
+> list above is enumerated; what nobody has noticed still is not, and
+> `Data.String.Regex`, which is a stub that raises, is outside the corpus
+> altogether.
+
 ## Alternatives considered
 
 - **Port `purs`'s own test corpus as the conformance kit.** A strong future

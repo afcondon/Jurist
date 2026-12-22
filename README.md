@@ -108,7 +108,8 @@ The corpus exercises it at 10⁷ depth (`Test.DeepTailCalls`).
 - `Data.String.CodeUnits` treats "code units" as codepoints (Julia
   `Char`s), not UTF-16 units — identical for BMP text, diverges on
   astral-plane characters.
-- `localeCompare` is codepoint order, not locale-aware collation.
+- `localeCompare` is codepoint order, not locale-aware collation (the
+  ledger's `COLLATION`).
 - Pattern-binding shadowing across fall-through alternatives (inherited
   from the Python backend's structure; rare).
 
@@ -261,6 +262,12 @@ three fail the run. The causes are:
 - `NAN-ORD-SPECIALISED`: the optimizer lane only. A comparison with NaN through
   an `Ord` dictionary gives IEEE's answer where the optimizer has specialised
   the call, and JS the dictionary's.
+- `INHERITED-NAME`: JS finds `"toString"` and its like in every
+  `Foreign.Object`; here an object has only its own keys.
+- `NULL-STOP`: a `Foreign.Object.foldMaybe` whose accumulator becomes `null`
+  stops at once on JS; here it runs on.
+- `COLLATION`: `localeCompare` is ICU's collation in V8 and code point order
+  here.
 
 ### And against the compiler's own test suite
 

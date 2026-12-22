@@ -145,3 +145,9 @@ as a `Dict{String,Any}`, as before. `examples/repr-canary` pins it
 > values under the cause `RECORD-ORDER`. A third, whose fields include array
 > indices, agrees with JS only because its one other field cannot be out of
 > order.
+>
+> The two items after it in that list are reachable as well, and
+> `Test.ReferenceEdges` reaches them: inherited names (`INHERITED-NAME`), which
+> also spoil a count made with `fromFoldableWith` on JS, and a `null`
+> accumulator (`NULL-STOP`), which needs only `Data.Nullable`. The answers here
+> are the ones this record chose; what changed is that the gate checks them.

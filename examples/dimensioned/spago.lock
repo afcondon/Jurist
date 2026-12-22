@@ -10,6 +10,7 @@
             "numbers",
             "prelude",
             "quantity-core",
+            "quantity-julia",
             "strings"
           ]
         },
@@ -23,6 +24,19 @@
           "dependencies": [
             "numbers",
             "prelude"
+          ]
+        },
+        "test": {
+          "dependencies": []
+        }
+      },
+      "quantity-julia": {
+        "path": "julia",
+        "core": {
+          "dependencies": [
+            "effect",
+            "prelude",
+            "quantity-core"
           ]
         },
         "test": {

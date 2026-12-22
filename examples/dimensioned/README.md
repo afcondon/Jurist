@@ -14,7 +14,7 @@ compile**:
     with type Quantity 1 0 -2
 ```
 
-The Julia denotation (`Data.Quantity.Julia` and the `Julia.jl` beside it) receives the
+The Julia denotation (`Data.Quantity.Julia`, in the library package `julia/`) receives the
 dimension as plain reflected exponents (`Data.Reflectable` — compiler-solved,
 backend-agnostic) and does the runtime half via **DynamicQuantities**:
 SI rendering, unit conversion, and independent enforcement of the same

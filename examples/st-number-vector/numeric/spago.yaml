@@ -1,0 +1,12 @@
+package:
+  name: st-numeric
+  description: >
+    Numeric vectors and matrices in Julia's own storage, under PureScript's ST
+    discipline: Data.STNumberVector (Vector{Float64}) and Data.STMatrix
+    (Matrix{Float64}, with LAPACK's solve, LU and Cholesky). Each module's
+    Julia foreign file sits beside its .purs. A taker's Julia environment must
+    provide LinearAlgebra, which is in Julia's standard library.
+  dependencies:
+    - maybe
+    - prelude
+    - st

@@ -3,10 +3,10 @@ package:
   description: >
     The Julia (purejl) denotation of the Tier-2 eDSL. Depends on numexpr-core
     for the backend-agnostic description (NumExpr / SystemSpec / integratePure)
-    and adds the Julia-only modules: NumExpr.Julia + SystemSpec.Julia (native
-    RGF + RK4), MTKSystem (ModelingToolkit), DAESystem (index-1 DAEs). Built
-    with `backend: cmd "true"` so purejl consumes output/ separately; each FFI
-    shim sits beside its .purs.
+    and on numexpr-staging and numexpr-solvers for the Julia-only modules. This
+    workspace is the program: Main, VerbsDemo and the Data.Verbs that answers
+    `Computed`, with the Julia packages the libraries need in julia-env/. Built
+    with `backend: cmd "true"` so purejl consumes output/ separately.
   dependencies:
     - prelude
     - effect
@@ -20,6 +20,7 @@ package:
     - strings
     - foldable-traversable
     - numexpr-core
+    - numexpr-solvers
     - numexpr-staging
     - answer
 workspace:
@@ -30,6 +31,8 @@ workspace:
       path: ../core
     numexpr-interpreter:
       path: ../interpreter
+    numexpr-solvers:
+      path: ../solvers
     numexpr-staging:
       path: ../staging
   packageSet:

@@ -10,6 +10,20 @@
             "effect",
             "maybe",
             "prelude",
+            "st",
+            "st-numeric"
+          ]
+        },
+        "test": {
+          "dependencies": []
+        }
+      },
+      "st-numeric": {
+        "path": "numeric",
+        "core": {
+          "dependencies": [
+            "maybe",
+            "prelude",
             "st"
           ]
         },

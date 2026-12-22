@@ -9,6 +9,7 @@ package:
   dependencies:
     - answer
     - petri-core
+    - petri-julia
     - prelude
     - effect
     - console

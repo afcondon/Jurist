@@ -35,6 +35,13 @@ main = do
   Ref.modify_ (_ + 5) r
   v2 <- Ref.read r
   t "ref-modify" (show v2)
+  -- The RESULT of modify, used. The optimizer rewrites modify to a read and
+  -- a write and takes the write's value; a backend whose write is a statement
+  -- has to hand that value back.
+  m0 <- Ref.modify (_ + 1) r
+  m1 <- Ref.modify (_ + 10) r
+  t "ref-modify-result" (show [ m0, m1 ])
+  Ref.write 25 r
   v3 <- Ref.modify' (\s -> { state: s * 2, value: s }) r
   v4 <- Ref.read r
   t "ref-modify-prime-value" (show v3)

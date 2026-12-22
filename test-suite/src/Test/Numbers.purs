@@ -183,3 +183,28 @@ main = do
   t "num-fromString-bad" (show (Num.fromString "abc"))
   t "num-infinity-show" (show (Num.infinity))
   t "num-nan-show" (show (Num.nan))
+
+  -- NaN in a comparison (added 2026-11-29). At a concrete `Number` the
+  -- compiler's JS inlines the operator, and IEEE says every ordered
+  -- comparison with NaN is false. Through an `Ord` dictionary the operator
+  -- is derived from `compare`, which answers GT for NaN, so the SAME
+  -- comparison is true. A backend must reproduce both, because a program's
+  -- branch depends on which one it wrote. Pythia answered `true` for the
+  -- first until it took the inliner set, and a cascade model went wrong on it.
+  let nan = 0.0 / 0.0
+  let reading = { loading: nan, limit: 1.0 }
+  t "nan-concrete-comparisons"
+    (show [ nan > 1.0, nan < 1.0, nan >= 1.0, nan <= 1.0, nan == nan, nan /= nan, 1.0 > nan, 1.0 < nan ])
+  t "nan-concrete-through-record" (show [ reading.loading > reading.limit, reading.loading < reading.limit ])
+  t "nan-concrete-branch" (if reading.loading > reading.limit then "over the limit" else "within the limit")
+  t "nan-through-ord-dictionary"
+    (show [ greaterVia nan 1.0, lessVia nan 1.0, greaterVia 1.0 nan, lessVia 1.0 nan ])
+  t "nan-compare" (show [ compare nan 1.0, compare 1.0 nan, compare nan nan ])
+  t "nan-min-max" (show [ min nan 1.0, max nan 1.0, min 1.0 nan, max 1.0 nan ])
+
+-- The comparison operators at an abstract type: no inlining is possible.
+greaterVia :: forall a. Ord a => a -> a -> Boolean
+greaterVia a b = a > b
+
+lessVia :: forall a. Ord a => a -> a -> Boolean
+lessVia a b = a < b

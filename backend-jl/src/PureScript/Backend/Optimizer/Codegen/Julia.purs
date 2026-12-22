@@ -703,8 +703,15 @@ jlIdent (Ident s) =
   let
     name = mangle s
   in
-    if isJuliaReserved name then name <> "_"
+    -- A reserved word followed by underscores is escaped too, or `as` would
+    -- become the name a user's own `as_` already has.
+    if isJuliaReserved (dropTrailingUnderscores name) then name <> "_"
     else escapeReserved moduleAliasPrefix (escapeReserved genPrefix name)
+
+dropTrailingUnderscores :: String -> String
+dropTrailingUnderscores name = case String.stripSuffix (String.Pattern "_") name of
+  Just shorter -> dropTrailingUnderscores shorter
+  Nothing -> name
 
 -- | Push an identifier out of a reserved prefix by doubling the separator:
 -- | `_ps_x` becomes `_ps__x`, which no generated name can be.
@@ -1111,7 +1118,11 @@ genEffect env te@(TcoExpr _ syn) = case syn of
   PrimEffect (EffectRefWrite a b) -> do
     r <- genExpr env a
     v <- genExpr env b
-    pure ("begin (" <> r <> ")[1] = " <> v <> "; nothing end")
+    -- The write's value is what was written, as an assignment's is in both
+    -- languages. The optimizer rewrites `Ref.modify f r` to a read and this
+    -- write and takes the write's value as the result, so ending the block in
+    -- `nothing` made `Ref.modify` return `nothing`.
+    pure ("begin (" <> r <> ")[1] = " <> v <> " end")
 
   -- Anything else evaluates to an `Effect a` value, which is a thunk: force it.
   _ -> do

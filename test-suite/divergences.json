@@ -5,7 +5,12 @@
  "causes": {
   "INT32-WRAP": "JS wraps every Int operation to int32 (`|0`); this backend runs wider integer arithmetic, so the JS values are the OVERFLOWED ones. `topInt`/`bottomInt` are foreign imports copied from JS while the arithmetic underneath is wider; Gate C9 / review X8 settles it.",
   "ASTRAL": "JS counts UTF-16 code units; this backend counts codepoints. Identical for BMP text.",
-  "STACK": "JS captures a stack when an Error is constructed; this runtime has one only once an exception is raised (or, on Go, while panicking). `Maybe` is the honest type."
+  "STACK": "JS captures a stack when an Error is constructed; this runtime has one only once an exception is raised (or, on Go, while panicking). `Maybe` is the honest type.",
+  "RECORD-ORDER": "A record coerced to a Foreign.Object (`fromHomogeneous`) shows its fields. JS shows them in the order they were written and, after a record update, in the order the compiler's JS happens to rebuild the record. A record here holds its fields in label order (ADR-0012), so they come out sorted. Only `fromHomogeneous` and foreign code can see it (ADR-0011).",
+  "INHERITED-NAME": "JS looks a key up with `k in m`, which also finds what every object inherits from Object.prototype, so `member \"toString\"` is true of the empty object and `fromFoldableWith (+)` adds one to a function. An object here has only its own keys. An accident of the host, not reproduced (ADR-0011).",
+  "NULL-STOP": "`Foreign.Object.foldMaybe` marks an early stop with null on JS, so a step that answers `Just null` stops the fold and loses the null. Here Unit and null are both `nothing`, so null cannot be the mark: a private sentinel is, and the fold runs to the end as its type says (ADR-0011).",
+  "COLLATION": "`localeCompare` is the host's locale-aware collation on JS (ICU's tables, in V8). Julia's standard library has none, so this backend compares code points: capitals before small letters, accented letters after z, and canonically equivalent strings unequal.",
+  "NAN-ORD-SPECIALISED": "`a > b` at a concrete Number is IEEE's comparison, false for NaN; through an `Ord` dictionary it is derived from `compare`, which answers GT for NaN, so it is true. Which of the two a call site gets depends on whether the compiler knew the dictionary there. purs knows it only where the type is concrete in the source. purescript-backend-optimizer inlines small functions first and so knows it in more places, and gives the IEEE answer where JS gives the dictionary's. The oracle lane follows purs exactly; only the optimizer lane differs. Not ours to change: the rewrite is the optimizer's (Semantics/Foreign.purs)."
  },
  "entries": [
   {
@@ -114,6 +119,30 @@
    "backend": "false"
   },
   {
+   "module": "Test.ForeignObjects",
+   "test": "RECORD-ORDER-fromHomogeneous-after-update",
+   "cause": "RECORD-ORDER",
+   "js": "[\"mango\",\"zebra\",\"apple\"]",
+   "backend": "[\"apple\",\"mango\",\"zebra\"]"
+  },
+  {
+   "module": "Test.ForeignObjects",
+   "test": "obj-fromHomogeneous-written-order",
+   "cause": "RECORD-ORDER",
+   "js": "[\"zebra\",\"apple\",\"mango\"]",
+   "backend": "[\"apple\",\"mango\",\"zebra\"]"
+  },
+  {
+   "module": "Test.Numbers",
+   "test": "nan-through-ord-dictionary",
+   "cause": "NAN-ORD-SPECIALISED",
+   "js": "[true,false,true,false]",
+   "backend": "[true,false,true,false]",
+   "lanes": {
+    "backend-jl": "[false,false,false,false]"
+   }
+  },
+  {
    "module": "Test.Recursion",
    "test": "INT64-fact-20",
    "cause": "INT32-WRAP",
@@ -126,6 +155,62 @@
    "cause": "INT32-WRAP",
    "js": "1784293664",
    "backend": "500000500000"
+  },
+  {
+   "module": "Test.ReferenceEdges",
+   "test": "foldMaybe-null-accumulator",
+   "cause": "NULL-STOP",
+   "js": "(Just 1)",
+   "backend": "(Just 3)"
+  },
+  {
+   "module": "Test.ReferenceEdges",
+   "test": "foldMaybe-null-accumulator-last",
+   "cause": "NULL-STOP",
+   "js": "(Just 2)",
+   "backend": "Nothing"
+  },
+  {
+   "module": "Test.ReferenceEdges",
+   "test": "localeCompare-accent",
+   "cause": "COLLATION",
+   "js": "LT",
+   "backend": "GT"
+  },
+  {
+   "module": "Test.ReferenceEdges",
+   "test": "localeCompare-canonical-equivalents",
+   "cause": "COLLATION",
+   "js": "EQ",
+   "backend": "GT"
+  },
+  {
+   "module": "Test.ReferenceEdges",
+   "test": "localeCompare-case",
+   "cause": "COLLATION",
+   "js": "[LT,GT]",
+   "backend": "[GT,LT]"
+  },
+  {
+   "module": "Test.ReferenceEdges",
+   "test": "localeCompare-sort",
+   "cause": "COLLATION",
+   "js": "[\"apple\",\"banana\",\"Mango\",\"Zebra\"]",
+   "backend": "[\"Mango\",\"Zebra\",\"apple\",\"banana\"]"
+  },
+  {
+   "module": "Test.ReferenceEdges",
+   "test": "object-count-inherited",
+   "cause": "INHERITED-NAME",
+   "js": "[(Tuple \"word\" 2),(Tuple \"constructor\" 0)]",
+   "backend": "[(Tuple \"word\" 2),(Tuple \"constructor\" 1)]"
+  },
+  {
+   "module": "Test.ReferenceEdges",
+   "test": "object-member-inherited",
+   "cause": "INHERITED-NAME",
+   "js": "[true,true,false]",
+   "backend": "[false,false,false]"
   },
   {
    "module": "Test.Strings",

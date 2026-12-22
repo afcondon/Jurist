@@ -76,12 +76,21 @@ run each module on Node **and** on Julia (via `purejl`), and diff every
 
 > **Note, 2026-12-22. The ledger lists the divergences the corpus reaches, not
 > all that are known.** These are stated in documents and have no entry, because
-> no corpus test exercises them: exact ties in `toFixed` and `toPrecision`
-> ([0005](0005-js-number-formatting.md)), a record coerced to an `Object`,
+> no corpus test exercises them: ~~exact ties in `toFixed` and `toPrecision`
+> ([0005](0005-js-number-formatting.md)),~~ _(closed the same day: the shim now
+> rounds as JavaScript does, and `Test.Formatting` holds it)_ a record coerced to an `Object`,
 > inherited names in `Foreign.Object.member`, and `null` as a fold accumulator
 > ([0011](0011-foreign-object-and-json.md)), and `localeCompare` (the README). So
 > "finite, enumerated, machine-checked" describes the ledger, not everything
 > that differs.
+
+> **Note, 2026-12-22 (later).** All of those are in the ledger or closed. The
+> ties were a shim bug and are fixed. The rest have tests in
+> `Test.ForeignObjects` and the new `Test.ReferenceEdges`, and entries under
+> `RECORD-ORDER`, `INHERITED-NAME`, `NULL-STOP` and `COLLATION`. So the
+> list above is enumerated; what nobody has noticed still is not, and
+> `Data.String.Regex`, which is a stub that raises, is outside the corpus
+> altogether.
 
 ## Alternatives considered
 

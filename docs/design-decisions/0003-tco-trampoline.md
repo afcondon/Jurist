@@ -51,7 +51,8 @@ not trampolined** — it matches the JS backend, where `MonadRec` /
 
 - Self-recursive tail loops run in constant stack; verified to 10⁸ iterations.
   _(2026-12-22: by hand, then and again today, for a top-level loop and a local
-  `go`. The corpus gates 10⁶.)_
+  `go`. ~~The corpus gates 10⁶.~~ Later the same day `Test.DeepTailCalls` took
+  the gate to 10⁷.)_
 - Unbounded *mutual* recursion can still overflow the Julia stack. This is a
   documented v1 limitation with an in-language escape hatch (`MonadRec`),
   identical to the JS backend's posture — so it is a parity, not a regression.

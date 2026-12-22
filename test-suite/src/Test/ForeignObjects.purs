@@ -14,6 +14,7 @@ module Test.ForeignObjects where
 
 import Prelude
 
+import Control.Monad.ST as ST
 import Data.Array as Array
 import Data.Foldable (foldl)
 import Data.Maybe (Maybe(..))
@@ -22,6 +23,9 @@ import Effect (Effect)
 import Effect.Console (log)
 import Foreign.Object (Object)
 import Foreign.Object as Object
+import Foreign.Object.ST as STObject
+import Foreign.Object.ST.Unsafe as STObject.Unsafe
+import Foreign.Object.Unsafe as Object.Unsafe
 
 t :: String -> String -> Effect Unit
 t label value = log ("TEST " <> label <> ": " <> value)
@@ -119,3 +123,54 @@ main = do
   t "obj-show" (show zebra)
   t "obj-semigroup" (show (Object.keys (map (\v -> [ v ]) zebra <> Object.singleton "apple" [ 99 ])))
   t "obj-keys-sorted-by-hand" (show (Array.sort (Object.keys zebra)))
+
+  -- Added 2026-11-29 (Pythia). The mutable object, which the tests above
+  -- reach only through `insert` and `delete`: the same order rules hold
+  -- while it is being written.
+  let
+    built = ST.run do
+      m <- STObject.new
+      _ <- STObject.poke "b" 1 m
+      _ <- STObject.poke "2" 2 m
+      _ <- STObject.poke "a" 3 m
+      _ <- STObject.poke "1" 4 m
+      _ <- STObject.delete "b" m
+      _ <- STObject.poke "b" 5 m
+      _ <- STObject.delete "absent" m
+      STObject.Unsafe.unsafeFreeze m
+  t "obj-st-order" (listing built)
+  t "obj-st-peek"
+    ( show
+        ( ST.run do
+            m <- STObject.new
+            _ <- STObject.poke "k" 1 m
+            present <- STObject.peek "k" m
+            absent <- STObject.peek "z" m
+            pure [ present, absent ]
+        )
+    )
+  t "obj-thaw-is-a-copy"
+    ( show
+        ( Object.keys
+            ( Object.runST do
+                m <- Object.thawST built
+                _ <- STObject.poke "0" 0 m
+                pure m
+            )
+        )
+    )
+  t "obj-thaw-left-original" (listing built)
+  t "obj-unsafeIndex" (show (Object.Unsafe.unsafeIndex built "a"))
+  t "obj-foldMaybe-stops"
+    (show (Object.foldMaybe (\acc k v -> if k == "a" then Nothing else Just (acc + v)) 0 built))
+
+  -- A record seen as an object (`fromHomogeneous` is a coercion). On JS the
+  -- keys come in the order the fields were WRITTEN, and after a record
+  -- update in whatever order the compiler's JS happens to rebuild the
+  -- record. Both are accidents of one backend that a program can see.
+  let written = { zebra: 1, apple: 2, mango: 3 }
+  t "obj-fromHomogeneous-written-order" (show (Object.keys (Object.fromHomogeneous written)))
+  t "obj-fromHomogeneous-index-keys-first"
+    (show (Object.keys (Object.fromHomogeneous { b: 1, "10": 2, "9": 3 })))
+  t "RECORD-ORDER-fromHomogeneous-after-update"
+    (show (Object.keys (Object.fromHomogeneous (written { apple = 9 }))))

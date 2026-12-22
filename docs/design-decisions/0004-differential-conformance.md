@@ -92,6 +92,27 @@ run each module on Node **and** on Julia (via `purejl`), and diff every
 > `Data.String.Regex`, which is a stub that raises, is outside the corpus
 > altogether.
 
+> **Note, 2026-12-22 (later still). The corpus, the reference and the judge
+> are in a repository of their own**,
+> [`purescript-backend-conformance`](https://github.com/afcondon/purescript-backend-conformance),
+> the conformance kit, which this repo takes at the commit in `bin/kit-pin`.
+> The method above stands. What has moved:
+>
+> - `test-suite/src`, `run_tests.py`, `ledger.py` and `test_ledger.py` are
+>   gone from here. `test-suite/adapter.toml` tells the kit's `judge/run.py`
+>   how to build and run the corpus on both lanes, and
+>   `judge/test_judge.py` holds the negative controls.
+> - This suite no longer runs JavaScript beside Julia. What JavaScript prints
+>   is committed in the kit, which regenerates it with the `purs`, package set
+>   and Node it names.
+> - `test-suite/divergences.json` stays here: a ledger is a backend's own.
+>   The kit defines the causes.
+> - A figure therefore names the kit commit as well as this repo's. A new
+>   test goes into the kit, and reaches this repo when the pin moves.
+>
+> One corpus copied into two repos had to be kept level by hand, and was found
+> uneven more than once.
+
 ## Alternatives considered
 
 - **Port `purs`'s own test corpus as the conformance kit.** A strong future

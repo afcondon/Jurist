@@ -160,5 +160,5 @@ across the canary.
 **FFI rule this adds.** Don't test `isa Function` or `isa Tuple` on a
 PureScript value. Build ADTs through the constructors PureScript passes in
 (the JS convention), or `PSData(tag, fields_tuple)`, and run effects by
-calling them. The representation canary (`examples/repr-canary`) asserts
-the new shapes.
+calling them. The representation canary (~~`examples/repr-canary`~~
+`conformance/repr-canary` since 2026-12-22) asserts the new shapes.

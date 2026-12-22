@@ -12,14 +12,14 @@ guard-assignment) a machine admits and writing down what its runtime
 answers: the conformance vectors, committed in its repo and generated on
 Node.
 
-This example compiles Glassbox's **unmodified** core to Julia with `purejl`,
+This program compiles Glassbox's **unmodified** core to Julia with `purejl`,
 regenerates the vectors for every machine, and compares each file with the
 committed one. They must be byte-identical.
 
 ```bash
 spago build                                # fetches glassbox from the registry
 stack exec purejl -- output output-jl
-bin/demos.py glassbox                      # from the repo root: runs it and compares
+conformance/run.py glassbox                # from the repo root: runs it and compares
 ```
 
 ## What is whose
@@ -29,7 +29,7 @@ bin/demos.py glassbox                      # from the repo root: runs it and com
   PureScript, no foreign imports, taken from the registry at the version in
   `spago.lock`.
 - **The machines and the reference vectors**: Glassbox's too, but the registry
-  package carries only code. `bin/demos.py` reads the version from
+  package carries only code. `conformance/run.py` reads the version from
   `spago.lock` and clones Glassbox's repository at that version's tag, so the
   data is always of the same version as the core.
 - **`src/Main.purs`**: reads each machine, calls `suiteFor` and
@@ -39,7 +39,7 @@ bin/demos.py glassbox                      # from the repo root: runs it and com
 - **The backend**: `Foreign.Object` and `Data.Argonaut.*`, which Glassbox's
   codec stands on, are supplied by `purejl` itself
   ([ADR-0011](../../docs/design-decisions/0011-foreign-object-and-json.md)).
-  They were missing until this example asked for them.
+  They were missing until this program asked for them.
 
 ## What this shows, and what it does not
 

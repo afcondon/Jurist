@@ -124,6 +124,12 @@ hand-written FFI break silently. It belongs in the CI conformance lane.
 > moved beside their modules). The doctrine is unchanged:
 > a user shim still never builds or inspects either.
 
+> **Note, 2026-12-22.** The canary moved again the same day, with its shim,
+> from `examples/repr-canary` to `conformance/repr-canary`: it judges the
+> backend and is not an example of using it. `conformance/run.py` runs it,
+> inside `bin/conformance.sh`, and holds its whole output to a committed
+> transcript.
+
 ## Alternatives considered
 
 - **Let shims construct tag-tuples / `Dict`s directly.** Rejected: brittle and

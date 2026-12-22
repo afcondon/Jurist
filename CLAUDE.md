@@ -284,13 +284,13 @@ separately**.
 - `cd test-suite && python3 run_tests.py`: the differential suite.
 - `cd perf && python3 run_perf.py` (`--repeat`, `--update-baseline`) and
   `perf-seam/run_seam.py`: the canaries.
-- `examples/repr-canary`: pins ADR-0001's representation table; it runs
-  inside `bin/conformance.sh`.
+- `conformance/run.py`: programs that judge the backend, run inside
+  `bin/conformance.sh`. `conformance/repr-canary` pins ADR-0001's
+  representation table; `conformance/glassbox` regenerates Glassbox's
+  conformance vectors on Julia and must match them byte for byte.
 - `bin/demos.py`: **the demo lane** (November 2026). Rebuilds every example
   and holds the data file it writes to the committed copy the site draws
-  from, exactly or within a stated tolerance; `examples/glassbox`
-  regenerates Glassbox's conformance vectors on Julia and must match them
-  byte for byte. Two examples also run on Node and on the BEAM
+  from, exactly or within a stated tolerance. Two examples also run on Node and on the BEAM
   (`numexpr-edsl-node`, `-beam`, and `catlab-portable`'s pair), where the
   BEAM's numbers must be the same doubles as Node's; that needs Erlang on
   PATH and `npm ci` in `examples/numexpr-edsl/beam`. CI runs it with `--strict`. `--record NAME` rewrites a
@@ -300,6 +300,10 @@ separately**.
   Until this lane existed nothing gated the examples, and a review found
   claims on the site the code did not support. An example with no entry in
   `bin/demos.py` is an example nothing vouches for.
+- `bin/lane.py`: **the engine of both** tables above: how an entry is built,
+  run and compared. It takes the table and its directory from the caller, so
+  the examples can move to a repository of their own and still import this
+  one file. Change what "held" means here, never in a table.
 - `bin/portability-index.py`: which libraries need foreigns Julia doesn't
   supply.
 

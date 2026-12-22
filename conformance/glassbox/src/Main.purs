@@ -1,5 +1,5 @@
 -- | Glassbox on Julia: regenerate the conformance vectors for every machine
--- | in a directory. The lane (bin/demos.py) compares them with the committed
+-- | in a directory. The lane (conformance/run.py) compares them with the committed
 -- | ones. All the logic is Glassbox's own; this module only reads and writes.
 module Main where
 

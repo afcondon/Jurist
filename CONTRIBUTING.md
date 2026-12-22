@@ -51,9 +51,9 @@ code change to the generator, the runtime, or a core shim:
 - **Differential suite** — `cd test-suite && python3 run_tests.py` stays at its
   expected count (no new unexpected divergence, no module error). See
   [ADR-0004](./docs/design-decisions/0004-differential-conformance.md).
-- **Representation canary** — `examples/repr-canary` still passes (build,
-  `purejl`, `julia output-jl/main.jl` prints `all representation contracts
-  hold`). A change that alters the runtime encoding must update the
+- **Library conformance** — `conformance/run.py` still passes: the
+  representation canary (`conformance/repr-canary`) prints its committed
+  transcript, and Glassbox's vectors come out byte for byte. A change that alters the runtime encoding must update the
   co-maintained core shims *and* this canary, consciously. See
   [ADR-0002](./docs/design-decisions/0002-ffi-shim-doctrine.md).
 

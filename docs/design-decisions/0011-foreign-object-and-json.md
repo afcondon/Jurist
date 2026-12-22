@@ -123,3 +123,8 @@ order, and every generated module imports `PSObject` beside `PSData`
 `AbstractDict` as a record, and still read-only: a shim hands an object back
 as a `Dict{String,Any}`, as before. `examples/repr-canary` pins it
 (`repr-object-read`).
+
+> **Note, 2026-12-22.** The canary is now `conformance/repr-canary`, and the
+> program that holds Glassbox's vectors is `conformance/glassbox`, both moved
+> out of `examples/`. Neither changed. `conformance/run.py` runs them, inside
+> `bin/conformance.sh`.

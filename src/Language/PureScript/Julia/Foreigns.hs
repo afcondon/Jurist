@@ -785,7 +785,9 @@ builtinForeigns =
       , "xor(n1) = n2 -> Base.xor(n1, n2)"
       , "shl(n1) = n2 -> _toInt32i(n1 << (n2 & 31))"
       , "shr(n1) = n2 -> _toInt32i(n1) >> (n2 & 31)"
-      , "zshr(n1) = n2 -> Base.Int(Base.reinterpret(Base.UInt32, Base.Int32(_toInt32i(n1))) >> (n2 & 31))"
+      , "# JS: (n1 >>> n2) | 0, so a shift by 0 or 32 keeps the sign. purs inlined"
+      , "# it without the `| 0` until 0.15.17 (purescript#4597)."
+      , "zshr(n1) = n2 -> _toInt32i(Base.reinterpret(Base.UInt32, Base.Int32(_toInt32i(n1))) >> (n2 & 31))"
       , "complement(n) = _toInt32i(~n)"
       ] )
   , ( "Data_Number_foreign.jl", T.unlines

@@ -7,8 +7,8 @@ package:
     `odeLaws` is plain PureScript and answers `Computed`; the production
     interpreters of the other verbs (Catlab homomorphism search, Δ migration)
     don't exist here, so they answer `Deferred` (ADR-0007). This package holds
-    the source, `Main` included, and is not a workspace: node/ is, and builds
-    it with its own backend. beam/ still compiles a copy (see its spago.yaml).
+    the source, `Main` included, and is not a workspace: node/ and beam/ are, and each
+    builds it with its own backend.
   dependencies:
     - answer
     - arrays

@@ -5,15 +5,7 @@
         "path": "./",
         "core": {
           "dependencies": [
-            "answer",
-            "arrays",
-            "console",
-            "effect",
-            "migration-core",
-            "pattern-core",
-            "petri-core",
-            "prelude",
-            "strings"
+            "catlab-portable"
           ]
         },
         "test": {
@@ -1412,6 +1404,9 @@
       "answer": {
         "path": "../../answer"
       },
+      "catlab-portable": {
+        "path": ".."
+      },
       "migration-core": {
         "path": "../../catlab-migration/core"
       },
@@ -1459,6 +1454,21 @@
         "newtype",
         "prelude",
         "tuples"
+      ]
+    },
+    "catlab-portable": {
+      "type": "local",
+      "path": "..",
+      "dependencies": [
+        "answer",
+        "arrays",
+        "console",
+        "effect",
+        "migration-core",
+        "pattern-core",
+        "petri-core",
+        "prelude",
+        "strings"
       ]
     },
     "console": {

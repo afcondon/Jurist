@@ -274,9 +274,15 @@ separately**.
 - Saturated `Fn`/`EffectFn` foreigns are real multi-argument Julia
   functions.
 - User foreigns co-locate with their `.purs` as `<Module>.jl`. `ffi-jl/`
-  next to `spago.yaml` is the older fallback.
-- The core shims live as Haskell string lists, so every shim edit costs a
-  GHC rebuild.
+  next to `spago.yaml` is the older fallback. Either one replaces a built-in
+  core shim of the same module, with no warning (ADR-0002, note of 2026-12-22).
+- The core shims live as Haskell string lists, not in forked libraries
+  ([ADR-0013](docs/design-decisions/0013-core-foreigns-in-the-backend.md)), so
+  every shim edit costs a GHC rebuild. They are held to the package set in
+  `test-suite/spago.yaml`, and nothing else records that.
+- A library cannot declare the Julia packages its foreigns import; the program's
+  `julia-env/` must list them
+  ([ADR-0014](docs/design-decisions/0014-declaring-julia-packages.md), open).
 
 **Commands:**
 - `stack build`

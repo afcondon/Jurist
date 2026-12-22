@@ -28,12 +28,12 @@ constraints simultaneously:
 | PureScript | Julia |
 |---|---|
 | Functions | curried unary closures; application is `(f)(x)(y)` |
-| ADT values | tag-tuples: `("Just", x)`, nullary `("Nothing",)` — tag at `[1]`, fields from `[2]` (Julia is 1-based) |
+| ADT values | ~~tag-tuples: `("Just", x)`, nullary `("Nothing",)`~~ (`PSData` since 2026-10-26) — tag at `[1]`, fields from `[2]` (Julia is 1-based) |
 | Newtypes | identity — no runtime wrapper |
 | Typeclass dictionaries | ~~`Dict{String,Any}` keyed by member name~~ |
 | Records | ~~`Dict{String,Any}`; update via `merge`~~ |
 | Arrays | `Any[...]` vectors; the FFI translates the 0-based PS API to 1-based |
-| `Effect a` / `ST r a` | zero-argument closure (thunk); running is `f()` |
+| `Effect a` / `ST r a` | zero-argument closure (thunk), or a `PSEff` when built by `bind` (since 2026-10-26); running is `f()` |
 | Char / String | Julia `Char` / `String` (UTF-8) |
 | Int | `Int64` |
 | Number | `Float64` |
@@ -56,8 +56,11 @@ Top-level mutually-recursive value bindings go through a lazy-thunk runtime
 - `Int` as `Int64` and strings as codepoint-indexed `String` are *upgrades
   along the Julia grain* that diverge from JS int32 / UTF-16 code units. These
   are the deliberate, enumerated entries in the differential suite's
-  `KNOWN_DIVERGENCES` (the `INT64-` and `ASTRAL-` families), not accidents.
-- ADTs and records are tuples/`Dict`s — a compiler-internal encoding. User and
+  ~~`KNOWN_DIVERGENCES` (the `INT64-` and `ASTRAL-` families)~~ ledger
+  (`test-suite/divergences.json`, causes `INT32-WRAP` and `ASTRAL`; note of
+  2026-12-22), not accidents.
+- ADTs and records are ~~tuples/`Dict`s~~ `PSData` and `PSRecord` structs — a
+  compiler-internal encoding. User and
   library FFI must therefore **not** hardcode that shape; see
   [0002](0002-ffi-shim-doctrine.md). The *primitive* contracts in this table
   (Number↔Float64, Array↔Vector, Effect/ST↔thunk, …) are the stable seam that
@@ -67,6 +70,12 @@ Top-level mutually-recursive value bindings go through a lazy-thunk runtime
   reason the numeric story keeps hot loops *off* the seam (staged Julia, typed
   handles — see [`../julia-shaped-libraries.md`](../julia-shaped-libraries.md)),
   rather than threading PS closures through Julia inner loops.
+
+  > **Note, 2026-12-22.** The 325 ns is a June 2026 figure for curried calls
+  > over `Dict` records. Neither is what a saturated call over a record costs
+  > now ([0010](0010-saturated-calls-and-inliner.md),
+  > [0012](0012-records-as-named-tuples.md)), and it has not been measured
+  > again. A callback from Julia into a function *value* is still curried.
 
 ## Alternatives considered
 
@@ -106,6 +115,10 @@ Top-level mutually-recursive value bindings go through a lazy-thunk runtime
   > type regardless of depth, which is the property tag-tuples lack. This is
   > the revisit trigger this bullet asked for; see
   > [0009](0009-two-implementations.md).
+  >
+  > **Closed (2026-10-26)** by the amendment below: with `PSData`, `TCOCase`
+  > passes on `purejl` (run again by hand on 2026-12-22: 2 s, start-up
+  > included).
 - **Int as Julia `Int` matching the host (32- or 64-bit) or as a wrapped
   32-bit type.** Rejected: `Int64` is the honest Julia integer and the thing
   numeric code wants; the divergence from JS int32 is documented rather than

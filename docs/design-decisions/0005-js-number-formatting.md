@@ -45,3 +45,15 @@ truth for the formatting.
 - **Accept the divergence and document it.** Rejected: `show`/number formatting
   is pervasive and observable; tolerating it would erode the differential
   parity that is the backend's main evidence.
+
+> **Note, 2026-12-22.** Three additions.
+>
+> - `_js_number_string` converts its argument to `Float64` first (`0ec0349`,
+>   2026-08-02). A `Float32`, `BigFloat` or `Rational` that crossed the FFI used
+>   to be printed in its own notation and then cut up as if it were a double's
+>   digits.
+> - The shortest-digits cases are the `num-show-*` tests in `Test.Numbers` (17
+>   today), and `Data.Number.Format` has `Test.Formatting`. Both lanes run them.
+> - The tie-rounding divergence above is still there (`toStringWith (fixed 0)
+>   2.5` is `3` on JS and `2` here; checked today). It has no entry in the ledger
+>   and no corpus test reaches it, so nothing gates it.

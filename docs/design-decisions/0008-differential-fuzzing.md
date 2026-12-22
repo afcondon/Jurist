@@ -1,6 +1,6 @@
 # 0008. Same-seed differential fuzzing
 
-- Status: Proposed
+- Status: Proposed (not implemented as of 2026-12-22; see the note at the end)
 - Date: 2026-06-08
 
 ## Context
@@ -57,3 +57,22 @@ built-in shim so the whole QuickCheck ecosystem works on the backend.
 - **Port `purs`'s own test corpus instead.** Complementary (see
   [0004](0004-differential-conformance.md)), not a substitute — a fixed
   conformance kit does not *generate* new counterexamples.
+
+> **Note, 2026-12-22. Not built, but the prerequisite is mostly settled.** No
+> lane drives a generator on both backends, and nothing shrinks a mismatch or
+> triages one into the ledger. What has changed since June:
+>
+> - **`Random.LCG` needs no shim.** The record above expects one and says its
+>   JS foreign does the multiply. In `lcg` 4.0.1, the version the test suite
+>   resolves, the module has no foreign imports: `lcgPerturb` multiplies in
+>   `Number` in PureScript itself, so both backends compile the same
+>   arithmetic.
+> - **The one foreign QuickCheck's generators needed is supplied.**
+>   `Test.QuickCheck.Gen.float32ToInt32` has been a core shim since 2026-08-01
+>   (`bd945d2`), and so has `Effect.Random`.
+> - **A small part of the probe is gated.** `Test.NullableRandom` draws from
+>   fixed seeds (`chooseInt`, `uniform`, and `perturbGen` over sixteen
+>   Numbers), and the values are byte-identical on both lanes. That is single
+>   draws from a few seeds, not long sequences.
+> - The ledger is no longer `KNOWN_DIVERGENCES`; see the note in
+>   [0004](0004-differential-conformance.md).

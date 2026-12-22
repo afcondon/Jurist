@@ -59,11 +59,39 @@ run each module on Node **and** on Julia (via `purejl`), and diff every
 >   ledger have both grown since. The current figure is whatever
 >   `bin/conformance.sh` prints, and no document should quote one.
 
+> **Note, 2026-12-22. An entry that is no longer needed can pass unnoticed.**
+> The note above says such an entry is STALE and fails the run. That holds only
+> when *this backend's* value moves. `ledger.py` reports STALE when the two
+> values agree **and** differ from the recorded backend value; when the *JS*
+> value moves to meet ours, the agreed value is the recorded one, and the line
+> is counted as identical (the branch meant for a lane-specific override).
+>
+> It has happened. `divergences.json` has 20 entries and the suite reports 19
+> known divergences. The missing one is `Test.Boundaries/INT64-int-rem-zero`,
+> the only `REM-ZERO` entry: JS gave `NaN` for `Int.rem x 0` under `integers`
+> 6.0.0, where `rem` was `x % y`, and gives `0`, as we do, under 6.0.2, where it
+> is `(x % y) | 0`. The package set moved on 2026-12-21 (`384a6fd`). Neither the
+> judge nor the entry is changed here. Pythia and Gnomon have the same branch.
+
+> **Note, 2026-12-22. The ledger lists the divergences the corpus reaches, not
+> all that are known.** These are stated in documents and have no entry, because
+> no corpus test exercises them: exact ties in `toFixed` and `toPrecision`
+> ([0005](0005-js-number-formatting.md)), a record coerced to an `Object`,
+> inherited names in `Foreign.Object.member`, and `null` as a fold accumulator
+> ([0011](0011-foreign-object-and-json.md)), and `localeCompare` (the README). So
+> "finite, enumerated, machine-checked" describes the ledger, not everything
+> that differs.
+
 ## Alternatives considered
 
 - **Port `purs`'s own test corpus as the conformance kit.** A strong future
   addition (it is the language's own definition of correct), but heavier to
   wire up; the focused differential modules came first.
+
+  > **Progress (2026-07-31):** it runs, through the sibling `purs-corpus`
+  > harness, by hand. Results are in [0009](0009-two-implementations.md) and
+  > the README. Nothing gates on it.
+
 - **Property / fuzz testing.** Complementary, not a replacement — the
   same-seed differential fuzzing frontier ([0008](0008-differential-fuzzing.md))
   builds *on* this mechanism.

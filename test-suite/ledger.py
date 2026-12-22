@@ -46,6 +46,7 @@ import argparse
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -55,17 +56,40 @@ SCHEMA = 1
 TEST_LINE = re.compile(r"^TEST ([^:]+): (.*)$")
 
 
+def decode(output):
+    """A program's output as text, with every byte still accounted for.
+
+    Python's text mode turns CRLF and a lone CR into LF, so a program that
+    printed one compared equal to a program that printed the other. And bytes
+    that are not UTF-8 stay distinguishable from a real U+FFFD.
+    """
+    return output.decode("utf-8", errors="surrogateescape")
+
+
 def parse_output(stdout):
-    """-> (tests {name: value}, order [name], other [non-TEST lines])"""
+    """-> (tests {name: value}, order [name], other [non-TEST lines])
+
+    `order` keeps every repeat, so that `duplicates` can report it. `tests`
+    keeps a name's first value; it used to keep the last, so a wrong value
+    followed by a right one under the same name passed.
+    """
     tests, order, other = {}, [], []
-    for line in (stdout or "").splitlines():
+    # A line ends at "\n" and nowhere else. `str.splitlines` also breaks at
+    # U+2028, U+2029, U+0085, \x0b, \x0c, \x1c to \x1e and "\r", so a value
+    # holding one was cut short and its tail compared as something else.
+    for line in (stdout or "").split("\n"):
         m = TEST_LINE.match(line)
         if m:
-            tests[m.group(1)] = m.group(2)
+            tests.setdefault(m.group(1), m.group(2))
             order.append(m.group(1))
         else:
             other.append(line)
     return tests, order, other
+
+
+def duplicates(order):
+    """Test names that appear more than once, in first-seen order."""
+    return [name for name, n in Counter(order).items() if n > 1]
 
 
 class Verdict:
@@ -80,7 +104,7 @@ class Verdict:
         self.mismatch = []   # (name, js, be, entry)    ledgered, value moved
         self.stale = []      # (name, js)               ledgered, no divergence
         self.unexercised = []  # name                   ledgered, test never ran
-        self.structure = []  # str                      missing/extra/other lines
+        self.structure = []  # str                      output not comparable by name
 
     @property
     def ok(self):
@@ -149,8 +173,18 @@ class Ledger:
     def judge(self, module, js_stdout, be_stdout):
         v = Verdict(module)
         js, js_order, js_other = parse_output(js_stdout)
-        be, _, be_other = parse_output(be_stdout)
-        for name in js_order:
+        be, be_order, be_other = parse_output(be_stdout)
+        # A name is a key: one value per name, on each side. Two lines under
+        # one name cannot both be judged, even when they agree.
+        for side, order in (("js", js_order), (self.backend, be_order)):
+            twice = duplicates(order)
+            if twice:
+                v.structure.append(
+                    f"test names printed more than once on {side}: {twice}")
+        # Two empty outputs are equal, and say nothing.
+        if not js_order:
+            v.structure.append("no TEST lines on js: nothing was compared")
+        for name in js:
             jsv, bev = js[name], be.get(name)
             entry = self.entries.get((module, name))
             if entry is None:
@@ -220,8 +254,8 @@ def main():
 
     led = load(args.lane)
     if args.cmd == "compare":
-        v = led.judge(args.module, Path(args.js_out).read_text(),
-                      Path(args.be_out).read_text())
+        v = led.judge(args.module, decode(Path(args.js_out).read_bytes()),
+                      decode(Path(args.be_out).read_bytes()))
         for line in v.lines(args.lane):
             print(line)
         kind = ("identical" if not v.known else

@@ -73,7 +73,10 @@ LEDGER = ledger.load("purejl")
 
 
 def sh(cmd, **kw):
-    return subprocess.run(cmd, capture_output=True, text=True, cwd=HERE, **kw)
+    # Decoded by the ledger, not by text=True, which rewrites line endings.
+    r = subprocess.run(cmd, capture_output=True, cwd=HERE, **kw)
+    r.stdout, r.stderr = ledger.decode(r.stdout), ledger.decode(r.stderr)
+    return r
 
 
 def build():
@@ -145,6 +148,8 @@ def main():
     bad = []
     errors = []
     judged = []
+    if not modules:
+        sys.exit(f"no corpus module matches {args.filter!r}: nothing was run")
 
     for mod in modules:
         js_out, js_err = run_js(mod)
@@ -164,6 +169,7 @@ def main():
             bad.append(mod)
         print(f"{mod}: {v.identical} identical, {len(v.known)} ledgered, "
               f"{len(v.fail) + len(v.mismatch)} fail"
+              + (f", {len(v.structure)} structure" if v.structure else "")
               + (f", {len(v.stale)} stale" if v.stale else "")
               + (f", {len(v.unexercised)} unexercised" if v.unexercised else ""),
               file=sys.stderr)

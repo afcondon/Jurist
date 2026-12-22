@@ -26,9 +26,12 @@ reference.
 ## Status
 
 ```
-20/20 green   (17 identical + 3 ledger-only)         ./run_conformance.sh
 342/347 = 98.6%   tests/purs/passing @ v0.15.15      purs-corpus/run_corpus.py
 ```
+
+The shared corpus is the lane's gate, and its figure is whatever
+`./run_conformance.sh` prints last; none is quoted here, because it moves with
+the corpus. The figure above is dated 2026-07-31, and nothing gates on it.
 
 The oracle lane (`purejl`) scores 341/347 on the same corpus, run the same day
 with the same harness. This lane fixes **three** — `3957` and `PartialTCO`

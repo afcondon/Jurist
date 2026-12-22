@@ -91,4 +91,6 @@ done
 # An entry whose module was not judged is unexercised on this lane too.
 if ! python3 "$SUITE/ledger.py" stale --lane backend-jl "${judged[@]}"; then bad=$((bad+1)); fi
 echo "=== $pass identical + $ledger ledger-only = $((pass+ledger))/${#mods[@]} green; $bad bad ==="
+# A lane that judged nothing has nothing to be green about.
+(( ${#judged} )) || { echo "no corpus module was judged"; exit 1; }
 [ $bad -eq 0 ]

@@ -67,6 +67,10 @@ run each module on Node **and** on Julia (via `purejl`), and diff every
 > exercised by the run: identical on both sides is STALE whichever side moved,
 > and an entry whose test did not run is UNEXERCISED. Both fail. The entry and
 > its cause are gone, because the divergence is.
+>
+> The same day the judge took Pythia's three later checks: a test name printed
+> twice, a module that printed no `TEST` line, and lines split at `\n` only
+> each used to let a wrong output pass.
 
 ## Alternatives considered
 

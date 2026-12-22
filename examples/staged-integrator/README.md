@@ -33,8 +33,8 @@ JavaScript and come out the same.
 
 | | |
 |---|---|
-| `../numexpr-edsl/core/src/Data/NumExpr/Program.purs` | the program: instructions, sharing, the pure interpreter |
-| `../numexpr-edsl/core/src/Data/Simulation.purs` | the description of a run, the RK4 step built as a program, `simulate`, `trajectory` |
+| `../numexpr-edsl/interpreter/src/Data/NumExpr/Program.purs` | the program: instructions, sharing, the pure interpreter |
+| `../numexpr-edsl/interpreter/src/Data/Simulation.purs` | the description of a run, the RK4 step built as a program, `simulate`, `trajectory` |
 | `../numexpr-edsl/staging/src/Data/Simulation/Julia.purs` and `.jl` | the Julia denotation: `compile`, `simulate`, `sweep` (threaded), `trajectory` |
 | `../stability-atlas/core/src/Atlas/Survival.purs` | the atlas's three-body physics as a description |
 | `systems/src/Systems.purs` | the four systems and their inputs, shared by both programs |

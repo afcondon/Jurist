@@ -725,6 +725,9 @@
       },
       "numexpr-core": {
         "path": "../../numexpr-edsl/core"
+      },
+      "numexpr-interpreter": {
+        "path": "../../numexpr-edsl/interpreter"
       }
     }
   },
@@ -791,6 +794,7 @@
         "maybe",
         "numbers",
         "numexpr-core",
+        "numexpr-interpreter",
         "prelude",
         "strings",
         "tuples"
@@ -1382,14 +1386,25 @@
       "path": "../../numexpr-edsl/core",
       "dependencies": [
         "arrays",
+        "maybe",
+        "prelude",
+        "record",
+        "tuples"
+      ]
+    },
+    "numexpr-interpreter": {
+      "type": "local",
+      "path": "../../numexpr-edsl/interpreter",
+      "dependencies": [
+        "arrays",
         "either",
         "foldable-traversable",
         "lists",
         "maybe",
+        "numexpr-core",
         "ordered-collections",
         "partial",
         "prelude",
-        "record",
         "st",
         "transformers",
         "tuples"

@@ -12,4 +12,5 @@ package:
     - numbers
     - tuples
     - numexpr-core
+    - numexpr-interpreter
     - atlas-core

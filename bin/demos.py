@@ -23,6 +23,15 @@ and then checks what came out, in one of two ways:
   * TRANSCRIPT.  The example only prints. Its standard output must equal the
     committed `expected-output.txt` beside it.
 
+Some examples run the same program on Node and on the BEAM as well. Each of
+those is an entry of its own, `NAME-node` and `NAME-beam`: built by the
+backend its spago.yaml names, run, and held to its own transcript. The BEAM
+entry is also held to Node's transcript, value for value: the two runtimes
+write a number differently (47.8339540885982, 4.78339540885981975293e+01),
+so each number is parsed and the two doubles must be equal, with no
+tolerance, and everything between the numbers must be the same text. The
+BEAM needs Erlang on PATH and `npm ci` in examples/numexpr-edsl/beam.
+
 An example whose reference data belongs to a library it takes from the
 registry (Glassbox) gets that data from the library's repository, at the tag
 of the version `spago.lock` resolved, so its code and its data are always of
@@ -69,6 +78,10 @@ SITE_DATA = ROOT / "site" / "data"
 
 # Seconds of the pendulum run held tightly; see pendulum_check.
 PENDULUM_TIGHT_UNTIL = 5.0
+
+# The Erlang backend for PureScript, installed by `npm ci` in the directory
+# above node_modules/. Every BEAM workspace names this one copy as its backend.
+PURS_BACKEND_ERL = EXAMPLES / "numexpr-edsl/beam/node_modules/.bin/purs-backend-erl"
 
 NUMBER = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
 
@@ -151,9 +164,27 @@ class Source:
 
 
 @dataclass
+class SameValues:
+    """The transcript of the same program on another runtime.
+
+    What this example prints must be that transcript, except that a number
+    may be written differently as long as it parses to the same double.
+    """
+
+    committed: str           # relative to examples/
+    # Where the two programs name the runtime they are on: (this example's
+    # words, the other's). Each must occur, or the pair has gone stale.
+    wording: list[tuple[str, str]] = field(default_factory=list)
+
+
+@dataclass
 class Demo:
     name: str
     directory: str                       # relative to examples/, where it runs
+    # What runs it: "julia", "node" (the stock JavaScript backend) or "beam".
+    # The fields that name Julia's environment, threads and arguments, and
+    # the ones that name files it writes, apply to "julia" only.
+    runtime: str = "julia"
     julia_env: str | None = "julia-env"  # None: plain julia, no packages
     outputs: list[Output] = field(default_factory=list)
     transcript: bool = False             # compare stdout to expected-output.txt
@@ -170,6 +201,7 @@ class Demo:
     # every line it prints must appear, character for character, in what
     # the Julia program printed: the two runtimes computed the same values.
     node: str | None = None
+    same_values: SameValues | None = None
 
 
 # A tolerance is a claim about the example, so each one says where it comes
@@ -251,6 +283,20 @@ DEMOS = [
          args=["check"]),
     Demo("st-number-vector", "st-number-vector", julia_env=None, transcript=True),
     Demo("lorenz-leaf", "lorenz-leaf", transcript=True),
+    # The descriptions on the two runtimes that are not Julia. From
+    # 2026-11-19 to 2026-12-22 the BEAM one did not build, because
+    # numexpr-core had taken a dependency its package set lacks, and nothing
+    # said so. Lorenz is add, subtract, multiply and divide in a fixed
+    # order, so the doubles are equal and not close.
+    Demo("numexpr-edsl-node", "numexpr-edsl/node", runtime="node", transcript=True),
+    Demo("numexpr-edsl-beam", "numexpr-edsl/beam", runtime="beam", transcript=True,
+         same_values=SameValues("numexpr-edsl/node/expected-output.txt", wording=[
+             ("on the BEAM (purs-backend-erl)", "on the JS/Node backend"),
+             ("on BEAM)", "on Node)"),
+         ])),
+    Demo("catlab-portable-node", "catlab-portable/node", runtime="node", transcript=True),
+    Demo("catlab-portable-beam", "catlab-portable/beam", runtime="beam", transcript=True,
+         same_values=SameValues("catlab-portable/node/expected-output.txt")),
 ]
 
 # site/data/<file> must be the committed copy named here. `pendulum.js` is
@@ -351,6 +397,23 @@ def compare(fresh: str, committed: str, rtol: float, atol: float) -> tuple[bool,
     return True, f"within tolerance (largest relative difference {worst_rel:.3g})"
 
 
+def compare_values(fresh: str, other: str, wording: list[tuple[str, str]]) -> tuple[bool, str]:
+    """Hold one runtime's transcript to another's; see SameValues."""
+    for ours, theirs in wording:
+        if ours not in fresh or theirs not in other:
+            return False, f"the wording pair {ours!r} / {theirs!r} no longer occurs"
+        fresh = fresh.replace(ours, theirs)
+    if NUMBER.split(fresh) != NUMBER.split(other):
+        return False, ("the text between the numbers differs: "
+                       + first_difference(NUMBER.sub("#", fresh), NUMBER.sub("#", other)))
+    pairs = list(zip(NUMBER.findall(fresh), NUMBER.findall(other)))
+    differ = [(a, b) for a, b in pairs if float(a) != float(b)]
+    if differ:
+        return False, (f"{len(differ)} of {len(pairs)} numbers are different doubles: "
+                       f"first {differ[0][0]} against {differ[0][1]}")
+    return True, f"the same text, and all {len(pairs)} numbers are the same doubles"
+
+
 def locked_version(package: str, lock: Path) -> str:
     """The registry version of `package` that a spago.lock resolved."""
     if not lock.exists():
@@ -409,14 +472,84 @@ def fetch_source(source: Source, cwd: Path, log: Path) -> tuple[Path, str]:
     return clone, tag
 
 
+def need(*tools: str) -> None:
+    for tool in tools:
+        if shutil.which(tool) is None:
+            raise NotRun(f"`{tool}` is not on PATH")
+
+
+def run_on_node(cwd: Path, log: Path) -> str:
+    """Build a workspace with the stock JavaScript backend and run its Main."""
+    need("spago", "node")
+    run(["spago", "build"], cwd, log)
+    return run(["node", "--input-type=module", "-e",
+                "import { main } from './output/Main/index.js'; main();"],
+               cwd, log)
+
+
+def run_on_beam(cwd: Path, log: Path) -> str:
+    """Build a workspace with purs-backend-erl and run its Main on the BEAM."""
+    need("spago", "node", "erl", "erlc")
+    if not PURS_BACKEND_ERL.exists():
+        raise NotRun(f"{PURS_BACKEND_ERL.relative_to(ROOT)} is missing; install it with "
+                     f"`npm ci` in {PURS_BACKEND_ERL.parents[2].relative_to(ROOT)}")
+    # Both are cleared so that a module which is no longer generated cannot
+    # be found from an earlier build.
+    ebin = cwd / "ebin"
+    for stale in (cwd / "output-erl", ebin):
+        shutil.rmtree(stale, ignore_errors=True)
+    ebin.mkdir()
+    run(["spago", "build"], cwd, log)
+    generated = sorted(str(p) for p in (cwd / "output-erl").rglob("*.erl"))
+    if not generated:
+        raise Failed("the build wrote no Erlang to output-erl/")
+    # Data.Maybe exports a function named `maybe`, a keyword from OTP 27 on.
+    run(["erlc", "-disable-feature", "maybe_expr", "-o", "ebin", *generated], cwd, log)
+    # The encoding is stated because Erlang otherwise takes it from the
+    # locale, and in the C locale prints every non-ASCII character escaped.
+    return run(["erl", "-noshell", "-kernel", "standard_io_encoding", "unicode",
+                "-pa", "ebin", "-eval", "('main@ps':main())(), init:stop()."],
+               cwd, log)
+
+
+def check_transcript(demo: Demo, stdout: str, record: bool) -> tuple[list[str], list[str]]:
+    """Hold what the example printed to what it committed: (found, problems)."""
+    lines: list[str] = []
+    problems: list[str] = []
+    if demo.transcript:
+        expected = EXAMPLES / demo.directory / "expected-output.txt"
+        if record:
+            expected.write_text(stdout)
+            lines.append(f"stdout: RECORDED to {expected.relative_to(ROOT)}")
+        elif not expected.exists():
+            raise NotRun(f"{expected.relative_to(ROOT)} is not committed; "
+                         f"record it with `bin/demos.py --record {demo.name}`")
+        elif stdout == expected.read_text():
+            lines.append(f"stdout: identical ({len(stdout.splitlines())} lines)")
+        else:
+            problems.append("stdout differs from expected-output.txt")
+    if demo.same_values:
+        other = EXAMPLES / demo.same_values.committed
+        if not other.exists():
+            problems.append(f"no committed transcript at {other.relative_to(ROOT)}")
+        else:
+            ok, found = compare_values(stdout, other.read_text(), demo.same_values.wording)
+            (lines if ok else problems).append(f"against {other.relative_to(ROOT)}: {found}")
+    return lines, problems
+
+
 def check_demo(demo: Demo, record: bool, logs: Path) -> list[str]:
     """Build, run and check one example. Returns the lines to report."""
     cwd = EXAMPLES / demo.directory
     log = logs / f"{demo.name}.log"
     log.write_text("")
-    for tool in ("stack", "spago", "julia"):
-        if shutil.which(tool) is None:
-            raise NotRun(f"`{tool}` is not on PATH")
+    if demo.runtime != "julia":
+        runner = {"node": run_on_node, "beam": run_on_beam}[demo.runtime]
+        lines, problems = check_transcript(demo, runner(cwd, log), record)
+        if problems:
+            raise Failed("\n".join(problems + lines))
+        return lines
+    need("stack", "spago", "julia")
 
     julia = ["julia"]
     if demo.threads:
@@ -500,13 +633,7 @@ def check_demo(demo: Demo, record: bool, logs: Path) -> list[str]:
             lines.append(f"{produced}/: {len(same)} of {len(want)} files identical")
 
     if demo.node:
-        if shutil.which("node") is None:
-            raise NotRun("`node` is not on PATH")
-        node_dir = cwd / demo.node
-        run(["spago", "build"], node_dir, log)
-        on_node = run(["node", "--input-type=module", "-e",
-                       "import { main } from './output/Main/index.js'; main();"],
-                      node_dir, log)
+        on_node = run_on_node(cwd / demo.node, log)
         printed = [line for line in on_node.splitlines() if line.strip()]
         on_julia = set(stdout.splitlines())
         missing = [line for line in printed if line not in on_julia]
@@ -519,18 +646,9 @@ def check_demo(demo: Demo, record: bool, logs: Path) -> list[str]:
             lines.append(f"{demo.node}/: all {len(printed)} lines Node printed "
                          "are in the Julia output")
 
-    if demo.transcript:
-        expected = cwd / "expected-output.txt"
-        if record:
-            expected.write_text(stdout)
-            lines.append(f"stdout: RECORDED to {expected.relative_to(ROOT)}")
-        elif not expected.exists():
-            raise NotRun(f"{expected.relative_to(ROOT)} is not committed; "
-                         f"record it with `bin/demos.py --record {demo.name}`")
-        elif stdout == expected.read_text():
-            lines.append(f"stdout: identical ({len(stdout.splitlines())} lines)")
-        else:
-            problems.append("stdout differs from expected-output.txt")
+    found, wrong = check_transcript(demo, stdout, record)
+    lines += found
+    problems += wrong
 
     if problems:
         raise Failed("\n".join(problems + lines))

@@ -17,7 +17,7 @@ package:
     - numbers
     - refs
     - atlas-core
-    - numexpr-core
+    - numexpr-interpreter
     - numexpr-staging
 workspace:
   extraPackages:
@@ -25,6 +25,8 @@ workspace:
       path: ../core
     numexpr-core:
       path: ../../numexpr-edsl/core
+    numexpr-interpreter:
+      path: ../../numexpr-edsl/interpreter
     numexpr-staging:
       path: ../../numexpr-edsl/staging
   packageSet:

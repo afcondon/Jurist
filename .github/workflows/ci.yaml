@@ -135,6 +135,17 @@ jobs:
           key: ${{ runner.os }}-julia-1.12-depot-${{ hashFiles('examples/**/Manifest.toml') }}
           restore-keys: ${{ runner.os }}-julia-1.12-depot-
 
+      # Two of the demo lane's entries run on the BEAM. Pinned, like the other
+      # runtimes: this is the OTP the committed transcripts were recorded on.
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: "28.5.0.3"
+          version-type: strict
+
+      - name: Install the Erlang backend for PureScript
+        run: npm ci
+        working-directory: examples/numexpr-edsl/beam
+
       - name: Demo lane
         # --strict: on CI an example that does not run is a failure, not a
         # NOT RUN. The numeric tolerances in bin/demos.py were measured on an

@@ -12,7 +12,7 @@ package:
     - either
     - maybe
     - foldable-traversable
-    - numexpr-core
+    - numexpr-interpreter
     - numexpr-staging
     - staged-systems
 workspace:
@@ -21,6 +21,8 @@ workspace:
       path: ../stability-atlas/core
     numexpr-core:
       path: ../numexpr-edsl/core
+    numexpr-interpreter:
+      path: ../numexpr-edsl/interpreter
     numexpr-staging:
       path: ../numexpr-edsl/staging
   packageSet:

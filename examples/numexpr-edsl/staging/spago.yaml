@@ -12,3 +12,4 @@ package:
     - arrays
     - maybe
     - numexpr-core
+    - numexpr-interpreter

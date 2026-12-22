@@ -844,17 +844,6 @@
         "unfoldable"
       ]
     },
-    "exceptions": {
-      "type": "registry",
-      "version": "6.1.1",
-      "integrity": "sha256-mCm25teQNOv3z0MnIMCZFr5MkQKjJOI3aeB6ovcNjlc=",
-      "dependencies": [
-        "effect",
-        "either",
-        "maybe",
-        "prelude"
-      ]
-    },
     "exists": {
       "type": "registry",
       "version": "6.0.1",
@@ -956,36 +945,6 @@
         "prelude"
       ]
     },
-    "lazy": {
-      "type": "registry",
-      "version": "6.0.1",
-      "integrity": "sha256-te6AAVjDDCO/mwbc6AO0kLUnPLTlzncW40FGoXG3vcM=",
-      "dependencies": [
-        "control",
-        "foldable-traversable",
-        "invariant",
-        "prelude"
-      ]
-    },
-    "lists": {
-      "type": "registry",
-      "version": "7.0.1",
-      "integrity": "sha256-gDjNt537PmWY5+1rfMJTtE2YfcjhCWAUZ+nVedmzjec=",
-      "dependencies": [
-        "bifunctors",
-        "control",
-        "foldable-traversable",
-        "lazy",
-        "maybe",
-        "newtype",
-        "nonempty",
-        "partial",
-        "prelude",
-        "tailrec",
-        "tuples",
-        "unfoldable"
-      ]
-    },
     "maybe": {
       "type": "registry",
       "version": "6.0.1",
@@ -1034,38 +993,10 @@
       "path": "../core",
       "dependencies": [
         "arrays",
-        "either",
-        "foldable-traversable",
-        "lists",
         "maybe",
-        "ordered-collections",
-        "partial",
         "prelude",
         "record",
-        "st",
-        "transformers",
         "tuples"
-      ]
-    },
-    "ordered-collections": {
-      "type": "registry",
-      "version": "3.3.0",
-      "integrity": "sha256-trasEWonNO3WyIiH/ZHBWbqMi7miz68KMavwSvyI+zk=",
-      "dependencies": [
-        "arrays",
-        "control",
-        "foldable-traversable",
-        "functions",
-        "gen",
-        "lists",
-        "maybe",
-        "newtype",
-        "partial",
-        "prelude",
-        "safe-coerce",
-        "tailrec",
-        "tuples",
-        "unfoldable"
       ]
     },
     "orders": {
@@ -1179,28 +1110,6 @@
         "partial",
         "prelude",
         "refs"
-      ]
-    },
-    "transformers": {
-      "type": "registry",
-      "version": "6.1.1",
-      "integrity": "sha256-QWevjKsADsjLelKXZ86kdcp259wI1hV5FhPFT1uGNis=",
-      "dependencies": [
-        "control",
-        "distributive",
-        "effect",
-        "either",
-        "exceptions",
-        "foldable-traversable",
-        "identity",
-        "lazy",
-        "maybe",
-        "newtype",
-        "prelude",
-        "st",
-        "tailrec",
-        "tuples",
-        "unfoldable"
       ]
     },
     "tuples": {

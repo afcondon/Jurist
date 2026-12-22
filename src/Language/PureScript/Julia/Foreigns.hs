@@ -15,6 +15,10 @@
 --   * records are @Dict{String,Any}@
 --   * @Ordering@-style results use the generated tag-tuples' string tags
 --
+-- Those JS modules belong to the PureScript core libraries. Some shims are
+-- close translations of them; their copyright and licence notices are in
+-- THIRD-PARTY-NOTICES.md at the root of this repository.
+--
 module Language.PureScript.Julia.Foreigns
   ( builtinForeigns
   ) where

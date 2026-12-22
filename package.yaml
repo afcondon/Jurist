@@ -9,7 +9,7 @@ description:
 category: Language
 author: Andrew Condon
 copyright: (c) 2026 Andrew Condon
-license: BSD3
+license: MIT
 github: afcondon/purescript-julia
 extra-source-files:
   - stack.yaml

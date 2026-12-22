@@ -15,7 +15,8 @@ bug-reports:    https://github.com/afcondon/purescript-julia/issues
 author:         Andrew Condon
 maintainer:     Andrew Condon
 copyright:      (c) 2026 Andrew Condon
-license:        BSD3
+license:        MIT
+license-file:   LICENSE
 build-type:     Simple
 extra-source-files:
     stack.yaml

@@ -349,10 +349,10 @@ ids, and IIFE-wraps its render script so ten sections coexist. Everything
 opens from the filesystem with no server, though four pages load KaTeX from a
 CDN. All data is committed as `window.*` script globals under `site/data/`,
 copied from each example's `*-viz/` output, and the demo lane
-(`bin/demos.py`) holds both copies to a fresh run of the example. The one
-file it does not yet check is the Lorenz orbit, which is dumped by
-`examples/numexpr-edsl/node/src/DumpOrbit.purs`, i.e. computed by
-`integratePure` on Node. That page's receipts (maxZ on Node / BEAM /
+(`bin/demos.py`) holds both copies to a fresh run of the example. The Lorenz
+orbit has no second copy: `examples/numexpr-edsl/node/src/DumpOrbit.purs`
+writes it, computed by `integratePure` on Node, and the lane holds
+`site/data/lorenz.js` to that. The Lorenz page's receipts (maxZ on Node / BEAM /
 Julia) are figures from a June 2026 run typed into the page. Design note:
 `docs/jurist-demos-site.md`. The site deploys to GitHub Pages
 (`.github/workflows/pages.yml`).

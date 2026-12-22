@@ -295,6 +295,8 @@ separately**.
   BEAM's numbers must be the same doubles as Node's; that needs Erlang on
   PATH and `npm ci` in `examples/numexpr-edsl/beam`. CI runs it with `--strict`. `--record NAME` rewrites a
   committed copy, which is a deliberate act: say why in the commit message.
+  A workspace no gate runs is named in its `NOT_CHECKED` with the reason, and
+  the lane fails on one that is neither run nor named.
   Until this lane existed nothing gated the examples, and a review found
   claims on the site the code did not support. An example with no entry in
   `bin/demos.py` is an example nothing vouches for.

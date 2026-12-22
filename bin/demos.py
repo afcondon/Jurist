@@ -38,7 +38,9 @@ of the version `spago.lock` resolved, so its code and its data are always of
 one version. That needs git, and the network the first time.
 
 It also checks that every file under `site/data/` is the copy the site says
-it is.
+it is, and that every spago workspace in the directories below is either run
+here, run by `bin/conformance.sh`, or named in NOT_CHECKED with the reason,
+which it prints.
 
 A lane that cannot run prints NOT RUN and says why; it never passes
 silently. The last line says how many examples were checked, how many
@@ -196,6 +198,13 @@ class Demo:
     # (produced directory, committed directory): the same file names, each
     # byte-identical. The produced one is relative to the run directory.
     directories: list[tuple[str, str]] = field(default_factory=list)
+    # The transcript of another example, relative to examples/, that this
+    # one's standard output must equal byte for byte. Unlike same_values it
+    # allows a number no other spelling, and it is never recorded from here.
+    same_output: str | None = None
+    # Further modules of a "node" example, each run for its `main`, and the
+    # committed file, relative to examples/, its standard output must equal.
+    modules: list[tuple[str, str]] = field(default_factory=list)
     # A directory, relative to the example's, holding the same computation
     # for the stock JavaScript backend. It is built and run on Node, and
     # every line it prints must appear, character for character, in what
@@ -288,7 +297,11 @@ DEMOS = [
     # numexpr-core had taken a dependency its package set lacks, and nothing
     # said so. Lorenz is add, subtract, multiply and divide in a fixed
     # order, so the doubles are equal and not close.
-    Demo("numexpr-edsl-node", "numexpr-edsl/node", runtime="node", transcript=True),
+    #
+    # DumpOrbit, in the Node workspace, writes the orbit the site's Lorenz
+    # page draws, to three decimals.
+    Demo("numexpr-edsl-node", "numexpr-edsl/node", runtime="node", transcript=True,
+         modules=[("DumpOrbit", "../site/data/lorenz.js")]),
     Demo("numexpr-edsl-beam", "numexpr-edsl/beam", runtime="beam", transcript=True,
          same_values=SameValues("numexpr-edsl/node/expected-output.txt", wording=[
              ("on the BEAM (purs-backend-erl)", "on the JS/Node backend"),
@@ -297,7 +310,39 @@ DEMOS = [
     Demo("catlab-portable-node", "catlab-portable/node", runtime="node", transcript=True),
     Demo("catlab-portable-beam", "catlab-portable/beam", runtime="beam", transcript=True,
          same_values=SameValues("catlab-portable/node/expected-output.txt")),
+    # The atlas's wire codec and its dynamics in plain PureScript, on both
+    # runtimes: Julia must print exactly what Node prints.
+    Demo("atlas-parity-node", "stability-atlas/parity-node", runtime="node", transcript=True),
+    Demo("atlas-parity-jl", "stability-atlas/parity-jl", julia_env=None,
+         same_output="stability-atlas/parity-node/expected-output.txt"),
+    # The atlas's benchmark, for its checksum only: the two runtimes must
+    # reach the same number after two million steps. Nothing here times it.
+    Demo("atlas-bench-node", "stability-atlas/bench-node", runtime="node", transcript=True),
+    Demo("atlas-bench-jl", "stability-atlas/bench-jl", julia_env=None,
+         same_output="stability-atlas/bench-node/expected-output.txt"),
 ]
+
+# Where to look for workspaces, relative to the repository.
+WORKSPACE_ROOTS = ["examples", "perf", "perf-seam", "test-project"]
+
+# Workspaces `bin/conformance.sh` runs, relative to the repository.
+RUN_BY_CONFORMANCE = ["examples/repr-canary", "perf"]
+
+# Workspaces no gate runs, relative to the repository, and why. Printed by
+# every full run, so that a green lane does not seem to vouch for them.
+NOT_CHECKED = {
+    "examples/numexpr-edsl/python":
+        "it needs purepy, the sibling Python backend, which this repository does not build",
+    "examples/numexpr-edsl/viz":
+        "a browser app; the lane checks the pendulum data it plays, not the app or its bundle",
+    "examples/stability-atlas/web":
+        "a browser app; the lane checks the service it talks to and their shared codec, "
+        "not the app or its bundle",
+    "perf-seam":
+        "a timing canary run by hand (perf-seam/run_seam.py)",
+    "test-project":
+        "an early smoke test with no expected output; test-suite/ covers the backend",
+}
 
 # site/data/<file> must be the committed copy named here. `pendulum.js` is
 # the pendulum JSON wrapped in a `window.PENDULUM = ...;` assignment.
@@ -478,13 +523,18 @@ def need(*tools: str) -> None:
             raise NotRun(f"`{tool}` is not on PATH")
 
 
+def run_node_module(module: str, cwd: Path, log: Path) -> str:
+    """Run the `main` of one module of a workspace already built for Node."""
+    return run(["node", "--input-type=module", "-e",
+                f"import {{ main }} from './output/{module}/index.js'; main();"],
+               cwd, log)
+
+
 def run_on_node(cwd: Path, log: Path) -> str:
     """Build a workspace with the stock JavaScript backend and run its Main."""
     need("spago", "node")
     run(["spago", "build"], cwd, log)
-    return run(["node", "--input-type=module", "-e",
-                "import { main } from './output/Main/index.js'; main();"],
-               cwd, log)
+    return run_node_module("Main", cwd, log)
 
 
 def run_on_beam(cwd: Path, log: Path) -> str:
@@ -528,6 +578,16 @@ def check_transcript(demo: Demo, stdout: str, record: bool) -> tuple[list[str], 
             lines.append(f"stdout: identical ({len(stdout.splitlines())} lines)")
         else:
             problems.append("stdout differs from expected-output.txt")
+    if demo.same_output:
+        other = EXAMPLES / demo.same_output
+        if not other.exists():
+            problems.append(f"no committed transcript at {other.relative_to(ROOT)}")
+        elif stdout == other.read_text():
+            lines.append(f"stdout: identical to {other.relative_to(ROOT)} "
+                         f"({len(stdout.splitlines())} lines)")
+        else:
+            problems.append(f"stdout differs from {other.relative_to(ROOT)}: "
+                            + first_difference(stdout, other.read_text()))
     if demo.same_values:
         other = EXAMPLES / demo.same_values.committed
         if not other.exists():
@@ -546,6 +606,18 @@ def check_demo(demo: Demo, record: bool, logs: Path) -> list[str]:
     if demo.runtime != "julia":
         runner = {"node": run_on_node, "beam": run_on_beam}[demo.runtime]
         lines, problems = check_transcript(demo, runner(cwd, log), record)
+        for module, name in demo.modules:
+            fresh = run_node_module(module, cwd, log)
+            committed = (EXAMPLES / name).resolve()
+            if record:
+                committed.write_text(fresh)
+                lines.append(f"{module}: RECORDED to {committed.relative_to(ROOT)}")
+            elif not committed.exists():
+                problems.append(f"{module}: no committed copy at {committed.relative_to(ROOT)}")
+            else:
+                ok, found = compare(fresh, committed.read_text(), 0.0, 0.0)
+                (lines if ok else problems).append(
+                    f"{module}: against {committed.relative_to(ROOT)}: {found}")
         if problems:
             raise Failed("\n".join(problems + lines))
         return lines
@@ -669,14 +741,40 @@ def check_site_copies() -> list[str]:
     pendulum = (EXAMPLES / "numexpr-edsl/viz/public/double-pendulum.json").read_text()
     if json.loads(inner) != json.loads(pendulum):
         problems.append("site/data/pendulum.js is not the committed double-pendulum.json")
-    known = set(SITE_COPIES) | {"pendulum.js", "lorenz.js"}
+    # Files an example's own entry holds to a fresh run.
+    by_module = {Path(name).name for d in DEMOS for _, name in d.modules
+                 if (EXAMPLES / name).resolve().parent == SITE_DATA}
+    known = set(SITE_COPIES) | {"pendulum.js"} | by_module
     for extra in sorted(p.name for p in SITE_DATA.iterdir() if p.name not in known):
         problems.append(f"site/data/{extra}: nothing in this lane says where it comes from")
     if problems:
         raise Failed("\n".join(problems))
     return [f"{len(SITE_COPIES) + 1} files are the committed copies",
-            "lorenz.js is NOT CHECKED here: it is written on Node by "
-            "numexpr-edsl/node DumpOrbit, which this lane does not yet run"]
+            *(f"{name} is held to a fresh run by its example" for name in sorted(by_module))]
+
+
+def check_workspaces() -> list[str]:
+    """Every workspace is run by a gate, or named as one that is not."""
+    listed = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard",
+                             "--", *WORKSPACE_ROOTS],
+                            cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    found = {str(Path(name).parent) for name in listed.splitlines()
+             if Path(name).name == "spago.yaml" and (ROOT / name).exists()
+             and re.search(r"^workspace:", (ROOT / name).read_text(), re.M)}
+    here = {f"examples/{d.directory}" for d in DEMOS}
+    here |= {f"examples/{d.directory}/{d.node}" for d in DEMOS if d.node}
+    accounted = here | set(RUN_BY_CONFORMANCE) | set(NOT_CHECKED)
+    problems = [f"{w}: no gate runs it, and NOT_CHECKED does not say so"
+                for w in sorted(found - accounted)]
+    problems += [f"{w}: named in this lane, but there is no such workspace"
+                 for w in sorted(accounted - found)]
+    problems += [f"{w}: in NOT_CHECKED, but this lane runs it"
+                 for w in sorted(set(NOT_CHECKED) & here)]
+    if problems:
+        raise Failed("\n".join(problems))
+    return [f"{len(found)} workspaces: {len(here)} run here, "
+            f"{len(RUN_BY_CONFORMANCE)} by bin/conformance.sh, {len(NOT_CHECKED)} by nothing",
+            *(f"{w} is NOT CHECKED: {why}" for w, why in NOT_CHECKED.items())]
 
 
 def main() -> int:
@@ -726,16 +824,17 @@ def main() -> int:
             failed.append(demo.name)
 
     if not args.names:
-        print("==> site/data")
-        try:
-            for line in check_site_copies():
-                print(f"    {line}")
-            ok.append("site/data")
-        except Failed as why:
-            for line in str(why).splitlines():
-                print(f"    {line}")
-            print("    FAILED")
-            failed.append("site/data")
+        for name, check in [("site/data", check_site_copies), ("workspaces", check_workspaces)]:
+            print(f"==> {name}")
+            try:
+                for line in check():
+                    print(f"    {line}")
+                ok.append(name)
+            except Failed as why:
+                for line in str(why).splitlines():
+                    print(f"    {line}")
+                print("    FAILED")
+                failed.append(name)
 
     print()
     print(f"demo lane: {len(ok)} ok, {len(failed)} failed, {len(not_run)} not run"

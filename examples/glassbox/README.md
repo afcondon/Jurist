@@ -17,7 +17,7 @@ regenerates the vectors for every machine, and compares each file with the
 committed one. They must be byte-identical.
 
 ```bash
-spago build                                # fetches glassbox at the pinned commit
+spago build                                # fetches glassbox from the registry
 stack exec purejl -- output output-jl
 bin/demos.py glassbox                      # from the repo root: runs it and compares
 ```
@@ -26,8 +26,12 @@ bin/demos.py glassbox                      # from the repo root: runs it and com
 
 - **Glassbox's core** (`Glassbox.Codec.JSON`, `Glassbox.Run`,
   `Glassbox.Conformance`): the decoder, the runtime and the table. All
-  PureScript, no foreign imports, taken from the public repo at the commit
-  pinned in `spago.yaml`.
+  PureScript, no foreign imports, taken from the registry at the version in
+  `spago.lock`.
+- **The machines and the reference vectors**: Glassbox's too, but the registry
+  package carries only code. `bin/demos.py` reads the version from
+  `spago.lock` and clones Glassbox's repository at that version's tag, so the
+  data is always of the same version as the core.
 - **`src/Main.purs`**: reads each machine, calls `suiteFor` and
   `printSuite`, writes the result. Twenty lines.
 - **`src/Main.jl`**: this program's only foreign code: list a directory, read

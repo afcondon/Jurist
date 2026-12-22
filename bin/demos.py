@@ -23,6 +23,11 @@ and then checks what came out, in one of two ways:
   * TRANSCRIPT.  The example only prints. Its standard output must equal the
     committed `expected-output.txt` beside it.
 
+An example whose reference data belongs to a library it takes from the
+registry (Glassbox) gets that data from the library's repository, at the tag
+of the version `spago.lock` resolved, so its code and its data are always of
+one version. That needs git, and the network the first time.
+
 It also checks that every file under `site/data/` is the copy the site says
 it is.
 
@@ -39,7 +44,7 @@ Usage:
                                  # commit message.
     bin/demos.py --list
 
-Prereqs on PATH: stack, purs, spago, julia, node, python3. The Julia
+Prereqs on PATH: stack, purs, spago, julia, node, git, python3. The Julia
 packages come from each example's `julia-env/` (Project.toml and the
 committed Manifest.toml), installed on first use by `Pkg.instantiate()`.
 """
@@ -132,6 +137,20 @@ class Output:
 
 
 @dataclass
+class Source:
+    """The repository of a registry package whose data files an example reads.
+
+    The registry ships a package's code and not the rest of its repository.
+    Only the repository is named here. The version is the one the example's
+    `spago.lock` resolved, and the checkout is of its tag, `v<version>`, so
+    moving the dependency moves the data with it.
+    """
+
+    package: str             # its name in the registry, and in spago.lock
+    repository: str          # git URL
+
+
+@dataclass
 class Demo:
     name: str
     directory: str                       # relative to examples/, where it runs
@@ -139,10 +158,9 @@ class Demo:
     outputs: list[Output] = field(default_factory=list)
     transcript: bool = False             # compare stdout to expected-output.txt
     threads: str | None = None
-    # A dependency spago fetched from git, whose checkout the example reads
-    # from: a glob under the example's `.spago/g/`. `{checkout}` in `args`
-    # and in `directories` stands for the directory it matches.
-    checkout: str | None = None
+    # A dependency whose repository the example reads files from. `{checkout}`
+    # in `args` and in `directories` stands for the clone of it.
+    source: Source | None = None
     args: list[str] = field(default_factory=list)   # passed to main.jl
     # (produced directory, committed directory): the same file names, each
     # byte-identical. The produced one is relative to the run directory.
@@ -201,12 +219,13 @@ DEMOS = [
          ]),
     # Glassbox: a state machine as a data file, and a claim that every runtime
     # answers it the same way. Its unmodified core, compiled to Julia,
-    # regenerates the conformance table for every machine in the pinned
-    # checkout, and each file must be byte-identical to the one committed
-    # there, which Node generated. No tolerance: it is all text and integers.
+    # regenerates the conformance table for every machine in Glassbox's
+    # repository, at the tag of the version the core came from, and each file
+    # must be byte-identical to the one committed there, which Node
+    # generated. No tolerance: it is all text and integers.
     Demo("glassbox", "glassbox", julia_env=None,
-         checkout="*purescript-glassbox*",
-         args=["{checkout}/core/machines", "vectors"],
+         source=Source("glassbox", "https://github.com/afcondon/purescript-glassbox.git"),
+         args=["{checkout}/machines", "vectors"],
          directories=[("vectors", "{checkout}/conformance/vectors")]),
     # An integrator written in PureScript over expressions. The transcript is
     # a list of exact comparisons between its pure interpreter and the
@@ -332,6 +351,64 @@ def compare(fresh: str, committed: str, rtol: float, atol: float) -> tuple[bool,
     return True, f"within tolerance (largest relative difference {worst_rel:.3g})"
 
 
+def locked_version(package: str, lock: Path) -> str:
+    """The registry version of `package` that a spago.lock resolved."""
+    if not lock.exists():
+        raise Failed(f"{lock.relative_to(ROOT)} is missing, so nothing says which "
+                     f"version of {package} the example was built with")
+    entry = json.loads(lock.read_text()).get("packages", {}).get(package)
+    if entry is None:
+        raise Failed(f"{lock.relative_to(ROOT)} resolves no package `{package}`")
+    if entry.get("type") != "registry" or not entry.get("version"):
+        raise Failed(f"{lock.relative_to(ROOT)} takes `{package}` as "
+                     f"{entry.get('type')!r}, not as a registry version, so no tag "
+                     "says where its data is")
+    return entry["version"]
+
+
+def fetch_source(source: Source, cwd: Path, log: Path) -> tuple[Path, str]:
+    """A clone of the source's repository at the tag of the locked version,
+    and that tag.
+
+    There is no fallback to a branch: data from any other commit would not be
+    what the claim is about. An existing clone is used again only if it is at
+    the tag and untouched. It is kept inside `.spago/` because spago takes any
+    `spago.yaml` it finds below the example for a member of the workspace, and
+    `.spago/` is where it does not look.
+    """
+    if shutil.which("git") is None:
+        raise NotRun("`git` is not on PATH")
+    tag = "v" + locked_version(source.package, cwd / "spago.lock")
+    clone = cwd / ".spago" / "demo-sources" / f"{source.package}-{tag}"
+
+    def git(*args: str) -> str | None:
+        done = subprocess.run(["git", "-C", str(clone), *args],
+                              capture_output=True, text=True)
+        return done.stdout.strip() if done.returncode == 0 else None
+
+    # The top-level check matters: in a directory that is not itself a clone,
+    # git would answer for the repository around it. So does the tag check: a
+    # clone whose fetch failed has neither a tag nor a HEAD, and the two would
+    # compare equal.
+    at_tag = git("rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}")
+    if (at_tag is not None
+            and git("rev-parse", "--show-toplevel") == str(clone.resolve())
+            and git("remote", "get-url", "origin") == source.repository
+            and git("rev-parse", "HEAD") == at_tag
+            and git("status", "--porcelain", "--ignored") == ""):
+        return clone, tag
+    shutil.rmtree(clone, ignore_errors=True)
+    clone.parent.mkdir(parents=True, exist_ok=True)
+    # `--branch` takes a branch of that name too, so ask for the tag itself.
+    run(["git", "init", "--quiet", str(clone)], cwd, log)
+    run(["git", "remote", "add", "origin", source.repository], clone, log)
+    run(["git", "fetch", "--quiet", "--depth", "1", "origin",
+         f"refs/tags/{tag}:refs/tags/{tag}"], clone, log)
+    run(["git", "-c", "advice.detachedHead=false", "checkout", "--quiet",
+         f"refs/tags/{tag}"], clone, log)
+    return clone, tag
+
+
 def check_demo(demo: Demo, record: bool, logs: Path) -> list[str]:
     """Build, run and check one example. Returns the lines to report."""
     cwd = EXAMPLES / demo.directory
@@ -364,17 +441,17 @@ def check_demo(demo: Demo, record: bool, logs: Path) -> list[str]:
          "output", "output-jl"], cwd, log)
 
     checkout = ""
-    if demo.checkout:
-        found = sorted((cwd / ".spago" / "g").glob(demo.checkout))
-        if len(found) != 1:
-            raise Failed(f"expected one git checkout matching .spago/g/{demo.checkout} "
-                         f"after `spago build`, found {len(found)}")
-        checkout = str(found[0])
+    if demo.source:
+        clone, tag = fetch_source(demo.source, cwd, log)
+        checkout = str(clone)
     args = [a.replace("{checkout}", checkout) for a in demo.args]
     stdout = run(julia + ["output-jl/main.jl"] + args, cwd, log)
 
     lines = []
     problems = []
+    if demo.source:
+        lines.append(f"{demo.source.package}: repository at {tag}, "
+                     "the version in spago.lock")
     for o in demo.outputs:
         produced = cwd / o.produced
         committed = EXAMPLES / o.committed

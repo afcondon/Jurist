@@ -2,7 +2,7 @@
 
 A pure **player** of the double-pendulum trajectory solved by the Jurist Julia
 backend. There is no physics here: the index-1 DAE was solved by ModelingToolkit
-on the Julia runtime (`../src/Data/DAESystem.purs` + `../ffi-jl/Data_DAESystem_foreign.jl`)
+on the Julia runtime (`../julia/src/Data/DAESystem.purs` and the `DAESystem.jl` beside it)
 and handed over as `double-pendulum.json`. This app loads those frames and, each
 ~16ms tick, advances a frame index and re-renders the two rigid rods, the three
 joints, and a fading trail of the second bob — the chaotic curve the browser

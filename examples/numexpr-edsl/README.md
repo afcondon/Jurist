@@ -37,7 +37,7 @@ numexpr-edsl/
           Data.SystemSpec.Julia (native fused RGF + RK4 — Field/compileField/integrate)
           Data.MTKSystem        (ModelingToolkit: analytic Jacobian, stiff solve)
           Data.DAESystem        (index-1 DAEs: the double pendulum)
-          ffi-jl/, julia-env/, bench/
+          julia-env/, bench/; each Julia foreign file sits beside its .purs
   node/   numexpr-node — the Node/JS denotation. Depends only on core; runs
           integratePure on the stock JavaScript backend.
   beam/   numexpr-beam — the BEAM/Erlang denotation. Depends only on core; runs
@@ -222,7 +222,7 @@ every number the BEAM printed and requires the same double as Node's.
 The Julia increments run under a **dedicated environment** in `julia/julia-env/`
 (`Manifest.toml` is gitignored, so resolve it once). Increments 1 & 2 use the
 lightweight `RuntimeGeneratedFunctions`; increment 3 adds ModelingToolkit. Run
-everything **from `julia/`** so the shims in `ffi-jl/` are picked up:
+everything **from `julia/`**:
 
 ```bash
 cd julia
@@ -252,7 +252,7 @@ double-pendulum DAE, `constraints maintained through chaos (drift < 1e-6): true`
 > `structural_simplify` → `mtkcompile`, a single merged operating-point map for
 > `ODEProblem`) and — importantly — `mtkcompile` may reorder the unknowns, so the
 > shim reads results back by **symbolic index** (`sol[var]`), never positionally.
-> See `julia/ffi-jl/Data_MTKSystem_foreign.jl` for the validated incantations.
+> See `julia/src/Data/MTKSystem.jl` for the validated incantations.
 
 ## Frontend (`viz/`)
 

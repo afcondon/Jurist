@@ -343,7 +343,7 @@ because Julia block-buffers a redirected stdout.
 | `src/Bench/Shapes.purs` | the shapes — **shared corpus**, byte-identical across the three backend repos |
 | `src/Bench/Main.purs` | the harness and the schedule — also shared |
 | `src/Bench/Clock.purs` | the one foreign: a monotonic clock, a stdout flush, and the two FFI probes |
-| `src/Bench/Clock.js`, `ffi-jl/Bench_Clock_foreign.jl` | its implementations |
+| `src/Bench/Clock.js`, `src/Bench/Clock.jl` | its implementations |
 | `run_perf.py` | build, run, derive ratios and the speed index, compare — **per-backend** |
 | `baselines/<machine>.json` | one machine's recorded ratios, speed indices, first-call indices, start-up and checksums |
 | `scratch/` | the ad-hoc scripts that produced the original finding, kept because the finding doc cites them |

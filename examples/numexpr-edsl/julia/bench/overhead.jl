@@ -13,7 +13,7 @@
 #                         emitted BEFORE this benchmark exposed its cost.
 #   (b) hand-written    — the idiomatic Julia RHS a human would write inline.
 #   (c) staged-fused    — a single RGF over the state/param vectors, splat-free.
-#                         What ffi-jl/Data_SystemSpec_foreign.jl emits TODAY
+#                         What src/Data/SystemSpec/Julia.jl emits TODAY
 #                         (compileFieldJ builds exactly this fused lambda).
 #
 # (b) is the baseline; (c) is our shipping path — it should match (b); (a) is

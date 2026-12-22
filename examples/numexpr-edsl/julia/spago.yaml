@@ -5,8 +5,8 @@ package:
     for the backend-agnostic description (NumExpr / SystemSpec / integratePure)
     and adds the Julia-only modules: NumExpr.Julia + SystemSpec.Julia (native
     RGF + RK4), MTKSystem (ModelingToolkit), DAESystem (index-1 DAEs). Built
-    with `backend: cmd "true"` so purejl consumes output/ separately; FFI shims
-    live in ffi-jl/.
+    with `backend: cmd "true"` so purejl consumes output/ separately; each FFI
+    shim sits beside its .purs.
   dependencies:
     - prelude
     - effect

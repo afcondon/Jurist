@@ -15,7 +15,7 @@
 #     different answer quickly is the classic way for a perf lane to stay
 #     green while what it measures rots.
 #
-# The solver body is duplicated from ffi-jl/Seam_Kernel_foreign.jl rather than
+# The solver body is duplicated from src/Seam/Kernel.jl rather than
 # shared. That is intentional: sharing it would make the two arms the same
 # code path, and there would be nothing left to compare.
 #
@@ -29,7 +29,7 @@ const R_ESC_SQ = 9.0
 const TOL = 1.0e-8
 const MU = 9.54e-4
 const CALLS = 400
-# Must match ffi-jl/Seam_Kernel_foreign.jl's workLadder / payloadWork exactly.
+# Must match src/Seam/Kernel.jl's workLadder / payloadWork exactly.
 const HORIZONS = [2.0, 5.0, 15.0, 50.0, 150.0]
 const PAYLOAD_WORK = 15.0
 const PAYLOADS = [1, 16, 128, 1024]
@@ -91,7 +91,7 @@ function solve_orbit_samples(mu, a, e, horizon_periods, n_samples)
     horizon = horizon_periods * 2.0 * pi
     n = Int(n_samples)
     # `range(a, b; length = 1)` is an error in Julia; n = 1 is the thin
-    # control. Mirrors the same guard in ffi-jl/Seam_Kernel_foreign.jl.
+    # control. Mirrors the same guard in src/Seam/Kernel.jl.
     ts = n == 1 ? [horizon] : range(0.0, horizon; length = n)
     prob = OrdinaryDiffEq.ODEProblem(cr3bp, init_state(mu, a, e), (0.0, horizon), mu)
     sol = OrdinaryDiffEq.solve(prob, OrdinaryDiffEq.Vern9();

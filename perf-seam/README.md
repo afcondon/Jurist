@@ -22,7 +22,7 @@ Two arms, one loop, one library.
 
 | | |
 |---|---|
-| **polyglot** | `src/Seam/*.purs` — PureScript owns the loop and calls `OrdinaryDiffEq.solve` once per orbit, through `ffi-jl/Seam_Kernel_foreign.jl` |
+| **polyglot** | `src/Seam/*.purs` — PureScript owns the loop and calls `OrdinaryDiffEq.solve` once per orbit, through `src/Seam/Kernel.jl` |
 | **native** | `native/seam_native.jl` — the identical loop over the identical 400 orbits through the identical solver, as a plain Julia program |
 
 **PureScript owns the loop deliberately.** Handing the whole grid to the

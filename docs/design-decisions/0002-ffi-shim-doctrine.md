@@ -119,7 +119,9 @@ hand-written FFI break silently. It belongs in the CI conformance lane.
 > [ADR-0001](0001-runtime-representation.md) an ADT value is a `PSData`
 > struct and an `Effect` built by `bind` is a `PSEff`. The canary was changed
 > with the representation and asserts the current shapes
-> (`examples/repr-canary/ffi-jl/Main__foreign.jl`). The doctrine is unchanged:
+> (~~`examples/repr-canary/ffi-jl/Main__foreign.jl`~~
+> `examples/repr-canary/src/Main.jl` since 2026-12-22, when the examples' shims
+> moved beside their modules). The doctrine is unchanged:
 > a user shim still never builds or inspects either.
 
 ## Alternatives considered

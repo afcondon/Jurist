@@ -21,8 +21,7 @@ gates** — the parts that keep history legible and the port trustworthy.
 - **Category** — one of:
   `Feature` · `Bugfix` · `Refactor` · `Chore` · `Docs` · `Test` · `Perf` · `CI`
 - **scope** — what the change touches: an ADR (`ADR-0002`), a code-generator
-  subsystem (`Codegen`, `Make`, `Foreigns`, `Runtime`), a Julia-shaped library
-  or example (`examples`), the test harness (`test-suite`), or `docs`.
+  subsystem (`Codegen`, `Make`, `Foreigns`, `Runtime`), the test harness (`test-suite`), or `docs`.
 - **summary** — imperative, concise, no trailing period.
 
 Examples:

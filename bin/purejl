@@ -5,7 +5,7 @@
 #
 #   bin/purejl output output-jl          run it, with purejl's own arguments
 #   bin/purejl --which                   say which compiler that is
-#   PUREJL=/path/to/purejl bin/demos.py  hold the examples to a release
+#   PUREJL=/path/to/purejl bin/conformance.sh    judge another binary
 #
 # PUREJL is an absolute path, or a bare name to look up on PATH. A relative
 # path is refused, because every lane runs this from another directory.

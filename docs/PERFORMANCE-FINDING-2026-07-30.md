@@ -3,7 +3,8 @@
 **Status:** ~~open, measured 2026-07-30~~ closed for this benchmark, 2026-11-27 (see the update below)
 **Severity:** strategic — it inverts the backend's value proposition
 **Measured by:** `examples/stability-atlas/bench-node` and `bench-jl`, which
-compile the *same* `Atlas.Bench` from `atlas-core`
+compile the *same* `Atlas.Bench` from `atlas-core` (since 2026-12-23 in the
+repository [jurist-examples](https://github.com/afcondon/jurist-examples))
 
 ## Update, 2026-11-27: the record was the cause
 

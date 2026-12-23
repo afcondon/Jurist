@@ -1,6 +1,6 @@
 # Jurist — small typed languages for mathematical things
 
-## **→ [The demo site](https://afcondon.github.io/Jurist/)** ←
+## **→ [The demo site](https://afcondon.github.io/jurist-examples/)** ←
 
 Little languages for **dynamical systems, symbolic expressions, optimization
 models, Petri nets, typed graphs** — backed by the Julia scientific ecosystem
@@ -8,7 +8,7 @@ as their production semantics. Each is a handful of PureScript types: cheap to
 mint, one per domain, and a description that typechecks is a well-formed
 object of that domain.
 
-The [demo site](https://afcondon.github.io/Jurist/) shows ten examples, each
+The [demo site](https://afcondon.github.io/jurist-examples/) shows ten examples, each
 counterposing **the PureScript you write** with **what Julia computes from
 it**: a Lorenz butterfly integrated bit-identically on three runtimes, a
 double pendulum as the DAE it actually is, exact symbolic differentiation,
@@ -119,7 +119,7 @@ A *nice-to-have* of this work is "write the description once in
 PureScript and run it on whichever backend you like" — develop and test a
 numeric model on Node or the BEAM with a pure-PureScript denotation, then
 deploy it to the Julia backend for the real compute. The Tier-2 eDSL
-(`examples/numexpr-edsl`) demonstrates exactly this: one `SystemSpec`
+([`numexpr-edsl`](https://github.com/afcondon/jurist-examples/tree/main/examples/numexpr-edsl)) demonstrates exactly this: one `SystemSpec`
 description, the *same* `integratePure` running bit-identically on Julia,
 Node, and the BEAM.
 
@@ -129,7 +129,7 @@ The one snag is in the standard library, not this backend: the
 shims, but the **purerl** package set still strands them in the deprecated
 `Math` module. So a module that uses them can't be *literally* the same
 source across the JS/purejl sets and purerl without a thin shim. In
-`examples/numexpr-edsl` the shared `core` package papers over this by
+`numexpr-edsl` the shared `core` package papers over this by
 owning those six primitives as its only `foreign import`s, with a one-line
 shim per backend (`Math.*` / `math:*` / `Base.*`).
 
@@ -334,74 +334,38 @@ julia output-jl/main.jl
 # Hello from PureScript, via Julia!
 ```
 
-### The demo lane — `bin/demos.py`
-
-Rebuilds every example and holds what it writes to the committed copy the
-demo site draws from: exactly where the result is combinatorial, within a
-stated tolerance where a solver produced the numbers. The examples' Julia
-packages are pinned by committed `Manifest.toml` files. CI runs it.
-
-```bash
-bin/demos.py                 # every example
-bin/demos.py petri-catlab    # one
-```
-
-`bin/demos.py` is a table of examples, and `conformance/run.py` a table of
-programs that judge the backend. How an entry is built, run and compared is
-one engine, `bin/lane.py`, which takes its table from the caller.
+### Which compiler a lane ran
 
 Every lane compiles with `bin/purejl`, which is this checkout's build unless
 `PUREJL` names another binary, and prints which one it was:
 
 ```bash
-PUREJL=/path/to/purejl bin/demos.py    # hold the examples to a release
+bin/purejl --which
+PUREJL=/path/to/purejl bin/conformance.sh    # judge another binary
 ```
 
-### An integrator written in PureScript — `examples/staged-integrator/`
+## Examples and the demo site
 
-A Runge-Kutta integrator with events, written once in PureScript over
-expressions, so that running it yields a program. A pure interpreter runs
-that program on any backend; Julia compiles the same instructions to native
-code. A description can also hold variables between steps and update them
-every so many steps, with a choice between two values, which is enough for a
-thermostat or for rescaling a vector that has grown too long. The example
-holds the two denotations to identical results, bit for bit, on four systems,
-and the interpreter on Node to the same numbers. The stability atlas's
-service now runs kernels made this way in place of its hand-written ones:
-identical on all 9,000 pixels of the default sweep for both the survival
-layer and the chaos-indicator layer, in 0.92 and 1.16 of the hand-written
-time (see the example's README for the measurement).
+The programs written with Jurist, the
+[demo site](https://afcondon.github.io/jurist-examples/) drawn from what they
+compute, and the lane that rebuilds each one and holds it to its committed data
+are in a repository of their own,
+[jurist-examples](https://github.com/afcondon/jurist-examples). It pins the commit
+of Jurist it was last held to. The dependency runs that way only: nothing here
+needs an example, and `bin/conformance.sh` runs none
+([ADR-0015](docs/design-decisions/0015-examples-in-their-own-repository.md)).
 
-### Compute-leaf example — `examples/lorenz-leaf/`
+So a green CI here says nothing about the examples.
+`.github/workflows/examples.yaml` runs their lane against this repository's
+compiler each night, or on a branch when asked. To do the same by hand, with
+the two checked out side by side and `stack build` done here:
 
-The earliest example (June 2026). The Lorenz system is a description in
-PureScript, Julia compiles it to a native loop, and PureScript inspects and
-serialises the orbit. The example has no foreign file. Until November 2026
-it had one, holding an RK4 integrator written by hand in Julia, which is what
-the family's seam rule forbids ("the FFI holds a call into a foreign library,
-never your algorithm"). The rewrite prints the same numbers, to the last
-digit, that the hand-written loop did.
+```bash
+JURIST="$PWD" ../jurist-examples/bin/demos.py
+```
 
-### The demo site — `site/`
-
-A static gallery that **counterposes the PureScript eDSL you write against
-what Julia computes from it** — input | output, side by side. The home page
-(`site/index.html`) is **one long page with every example inlined** — few
-people ever navigate a site fully — and is GENERATED: the standalone pages
-(`lorenz.html`, `pendulum.html`, …) are the source of truth; edit those (or
-`partials/` for the landing copy and colophon) and re-run
-`python3 site/build-site.py`, which scopes each page's CSS, prefixes its DOM
-ids, and IIFE-wraps its render script so ten sections coexist. Everything
-opens from the filesystem with no server, though four pages load KaTeX from a
-CDN. All data is committed as `window.*` script globals under `site/data/`,
-copied from each example's `*-viz/` output, and the demo lane
-(`bin/demos.py`) holds both copies to a fresh run of the example. The Lorenz
-orbit has no second copy: `examples/numexpr-edsl/node/src/DumpOrbit.purs`
-writes it, computed by `integratePure` on Node, and the lane holds
-`site/data/lorenz.js` to that. The Lorenz page's receipts (maxZ on Node / BEAM /
-Julia) are figures from a June 2026 run typed into the page. Design note:
-`docs/jurist-demos-site.md`. The site deploys to GitHub Pages
-(`.github/workflows/pages.yml`).
+`bin/lane.py` is the engine that builds, runs and compares an entry for both
+that lane and `conformance/run.py`, so a change to it is a change to theirs.
 
 ## Licence
 

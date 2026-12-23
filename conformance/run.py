@@ -5,11 +5,11 @@
 entries below hold the backend to something else: the representation table its
 shims are written against, and a third party's own conformance vectors.
 `bin/conformance.sh` runs this, so CI does. They live here and not among the
-examples because they are evidence about the backend, and stay with it
-wherever the examples go.
+examples, which are in the repository jurist-examples, because they are
+evidence about the backend.
 
 How an entry is built, run and compared is in bin/lane.py, the engine the
-demo lane (bin/demos.py) uses too.
+examples' demo lane uses too.
 
 Usage:
     conformance/run.py                       # every entry
@@ -52,7 +52,7 @@ ENTRIES = [
           directories=[("vectors", "{checkout}/conformance/vectors")]),
 ]
 
-# The workspaces outside examples/, which the demo lane answers for.
+# Every workspace in the repository.
 WORKSPACES = Workspaces(
     roots=["conformance", "backend-jl", "perf", "perf-seam", "test-project"],
     elsewhere={

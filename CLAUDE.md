@@ -329,22 +329,18 @@ separately**.
 - `conformance/foreign-files/run.py` (`--backend-jl` for both lanes): where a
   module's foreign file is found, and what happens when there is none. Also run
   by `bin/conformance.sh`.
-- `bin/demos.py`: **the demo lane** (November 2026). Rebuilds every example
-  and holds the data file it writes to the committed copy the site draws
-  from, exactly or within a stated tolerance. Two examples also run on Node and on the BEAM
-  (`numexpr-edsl-node`, `-beam`, and `catlab-portable`'s pair), where the
-  BEAM's numbers must be the same doubles as Node's; that needs Erlang on
-  PATH and `npm ci` in `examples/numexpr-edsl/beam`. CI runs it with `--strict`. `--record NAME` rewrites a
-  committed copy, which is a deliberate act: say why in the commit message.
-  A workspace no gate runs is named in its `NOT_CHECKED` with the reason, and
-  the lane fails on one that is neither run nor named.
-  Until this lane existed nothing gated the examples, and a review found
-  claims on the site the code did not support. An example with no entry in
-  `bin/demos.py` is an example nothing vouches for.
-- `bin/lane.py`: **the engine of both** tables above: how an entry is built,
-  run and compared. It takes the table and its directory from the caller, so
-  the examples can move to a repository of their own and still import this
-  one file. Change what "held" means here, never in a table.
+- **The examples are in `jurist-examples`**, with the demo site and the demo
+  lane that holds them
+  ([ADR-0015](docs/design-decisions/0015-examples-in-their-own-repository.md)).
+  No gate here runs them, so say so rather than claim them. Before merging a
+  change to the runtime, the shims or `bin/lane.py`, run their lane against
+  this checkout (`JURIST="$PWD" /path/to/jurist-examples/bin/demos.py`), or
+  dispatch `.github/workflows/examples.yaml` on the branch; it also runs nightly.
+- `bin/lane.py`: **the engine** of `conformance/run.py` and of the examples'
+  `bin/demos.py`, which imports it from the Jurist it pins: how an entry is
+  built, run and compared. Change what "held" means here, never in a table. Its
+  Node, BEAM and tolerance paths have no user in this repository, so only the
+  examples' lane tests them.
 - `bin/portability-index.py`: which libraries need foreigns Julia doesn't
   supply.
 
@@ -352,8 +348,8 @@ The Haskell and PureScript toolchain comes from Nix via `.envrc`. Run
 `stack` inside that shell, because a build outside it fails. **That shell
 has no `julia`**: put one on PATH yourself, for example Nix's `julia-bin`,
 or the `purejl` lane fails at its first module. CI pins GHC 9.8.4 to match
-`lts-23.18`. Don't let it float. CI takes 20–30 minutes, mostly Julia
-compiling.
+`lts-23.18`. Don't let it float. CI's gate step took about 15 minutes
+on the last run before the examples left, mostly Julia compiling.
 
 **Known traps:**
 - The scrutinee name `__v__`, and the runtime's `_tco_*` and

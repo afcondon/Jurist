@@ -1,16 +1,15 @@
 {
  "schema": 1,
  "backend": "julia",
- "note": "Every deliberate divergence from the JS reference, with both values. Judged by ledger.py in every lane: a ledgered test passes only if both values are exactly these, and an entry that stops being needed is reported STALE, and one whose test did not run UNEXERCISED. An entry's `lanes` map gives a lane-specific backend value where an optimizer lane differs from the oracle lane; a value equal to `js` means that lane is identical.",
+ "note": "Every deliberate divergence from the JS reference, with both values. The conformance kit's judge (bin/kit) reads it in every lane: a ledgered test passes only if both values are exactly these, an entry that stops being needed is reported STALE, and one whose test did not run UNEXERCISED. An entry's `lanes` map gives a lane-specific backend value where an optimizer lane differs from the oracle lane; a value equal to `js` means that lane is identical. The kit's judge/causes.json defines the causes; the texts here only say how one shows in this backend.",
  "causes": {
-  "INT32-WRAP": "JS wraps every Int operation to int32 (`|0`); this backend runs wider integer arithmetic, so the JS values are the OVERFLOWED ones. `topInt`/`bottomInt` are foreign imports copied from JS while the arithmetic underneath is wider; Gate C9 / review X8 settles it.",
-  "ASTRAL": "JS counts UTF-16 code units; this backend counts codepoints. Identical for BMP text.",
-  "STACK": "JS captures a stack when an Error is constructed; this runtime has one only once an exception is raised (or, on Go, while panicking). `Maybe` is the honest type.",
-  "RECORD-ORDER": "A record coerced to a Foreign.Object (`fromHomogeneous`) shows its fields. JS shows them in the order they were written and, after a record update, in the order the compiler's JS happens to rebuild the record. A record here holds its fields in label order (ADR-0012), so they come out sorted. Only `fromHomogeneous` and foreign code can see it (ADR-0011).",
-  "INHERITED-NAME": "JS looks a key up with `k in m`, which also finds what every object inherits from Object.prototype, so `member \"toString\"` is true of the empty object and `fromFoldableWith (+)` adds one to a function. An object here has only its own keys. An accident of the host, not reproduced (ADR-0011).",
-  "NULL-STOP": "`Foreign.Object.foldMaybe` marks an early stop with null on JS, so a step that answers `Just null` stops the fold and loses the null. Here Unit and null are both `nothing`, so null cannot be the mark: a private sentinel is, and the fold runs to the end as its type says (ADR-0011).",
-  "COLLATION": "`localeCompare` is the host's locale-aware collation on JS (ICU's tables, in V8). Julia's standard library has none, so this backend compares code points: capitals before small letters, accented letters after z, and canonically equivalent strings unequal.",
-  "NAN-ORD-SPECIALISED": "`a > b` at a concrete Number is IEEE's comparison, false for NaN; through an `Ord` dictionary it is derived from `compare`, which answers GT for NaN, so it is true. Which of the two a call site gets depends on whether the compiler knew the dictionary there. purs knows it only where the type is concrete in the source. purescript-backend-optimizer inlines small functions first and so knows it in more places, and gives the IEEE answer where JS gives the dictionary's. The oracle lane follows purs exactly; only the optimizer lane differs. Not ours to change: the rewrite is the optimizer's (Semantics/Foreign.purs)."
+  "INT32-WRAP": "`Int` is Int64 here (ADR-0001). `topInt` and `bottomInt` are still the 32-bit bounds, so `top + 1 > top`.",
+  "STACK": "Julia has a backtrace only once an exception is raised.",
+  "RECORD-ORDER": "A record holds its fields in label order (ADR-0012), so `fromHomogeneous` gives them sorted (ADR-0011).",
+  "INHERITED-NAME": "A `PSObject` has only its own keys (ADR-0011).",
+  "NULL-STOP": "Unit and null are both `nothing`, so the mark is a private sentinel (ADR-0011).",
+  "COLLATION": "Julia's standard library has no collation, so this backend compares code points.",
+  "NAN-ORD-SPECIALISED": "Only backend-jl differs: purescript-backend-optimizer inlines small functions first, and so knows the dictionary in more places. purejl follows purs exactly. The rewrite is the optimizer's (Semantics/Foreign.purs), not ours to change."
  },
  "entries": [
   {

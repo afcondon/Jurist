@@ -50,6 +50,10 @@ Julia-vs-Julia.
 > (`backend-jl/run_conformance.sh`, `test-suite/ledger.py`). Two lanes that both
 > match a third agree with each other wherever they are tested, so the argument
 > holds, but the reference is JS and not `purejl`.
+>
+> **Later the same day** both scripts went. The two lanes are entries in
+> `test-suite/adapter.toml`, run and judged by the conformance kit
+> ([0004](0004-differential-conformance.md), last note).
 
 **2. One runtime, shared, not forked.** `backend-jl` emits one Julia module per
 PureScript module using `purejl`'s own naming, so `purejl_runtime.jl` and every

@@ -48,8 +48,11 @@ Notes:
 The mechanical gate is the **conformance lane** — these must be green for any
 code change to the generator, the runtime, or a core shim:
 
-- **Differential suite** — `cd test-suite && python3 run_tests.py` stays at its
-  expected count (no new unexpected divergence, no module error). See
+- **Differential suite** — `python3 "$(bin/kit)/judge/run.py" --adapter
+  test-suite/adapter.toml` says `ok` for both lanes (no unexpected divergence,
+  no module error). The corpus and the judge are the
+  [conformance kit](https://github.com/afcondon/purescript-backend-conformance)'s,
+  at the commit in `bin/kit-pin`. See
   [ADR-0004](./docs/design-decisions/0004-differential-conformance.md).
 - **Library conformance** — `conformance/run.py` still passes: the
   representation canary (`conformance/repr-canary`) prints its committed
@@ -66,7 +69,9 @@ On top of the mechanical gate, the author owns these judgment calls:
   `README.md`, the relevant ADR(s), and `docs/`. **The implementation is the
   source of truth**, not the prose.
 - **Tests** — added or updated for the change. A bug fix carries a regression
-  guard in the routinely-run differential suite, not only an ad-hoc check.
+  guard in the routinely-run differential suite, not only an ad-hoc check. That
+  test goes into the conformance kit first, and arrives here when `bin/kit-pin`
+  moves.
 - **ADR** — a design change has an ADR (added or updated, `Status` set). ADRs
   are point-in-time records: correct them in place with a struck-through
   (`~~…~~`) original plus a dated addendum, never by rewriting history (see the
@@ -85,8 +90,8 @@ stack exec purejl -- output output-jl
 julia output-jl/main.jl
 ```
 
-The differential suite drives `purs --codegen corefn,js` directly (spago will
-not forward `--codegen`); see `test-suite/run_tests.py`.
+The differential suite drives `purs --codegen corefn` directly (spago will
+not forward `--codegen`); see `corpus/compile.py` in the conformance kit.
 
 ## Documentation language
 

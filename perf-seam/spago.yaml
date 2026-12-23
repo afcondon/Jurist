@@ -1,6 +1,6 @@
 # The seam-tax lane.
 #
-# UNLIKE perf/ and test-suite/, this one sets `backend: cmd: "true"` — CoreFn
+# UNLIKE perf/, this one sets `backend: cmd: "true"` — CoreFn
 # is emitted, JS codegen is skipped, and purejl runs over output/ afterwards.
 # That is not a shortcut, it is forced: the seam under test calls
 # OrdinaryDiffEq, which has no JavaScript counterpart, so there is no honest

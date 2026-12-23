@@ -326,7 +326,7 @@ BACKEND_JL = HERE.parent / "backend-jl"
 
 def stage_backend_jl():
     """Emit Bench.Main through backend-jl into a scratch directory, exactly as
-    backend-jl/run_conformance.sh does. -> (command, None) or (None, why)."""
+    test-suite/run-backend-jl.sh does. -> (command, None) or (None, why)."""
     if not OPTIMIZER.is_dir():
         return None, (f"../{OPTIMIZER.name} is not checked out beside this "
                       "repo, so the optimizer lane has no compiler")

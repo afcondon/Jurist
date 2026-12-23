@@ -48,7 +48,9 @@ the order in which a package's own `.jl` is preferred to a built-in one.
   is paid for in the ledger ([0004](0004-differential-conformance.md)).
 - **Nothing ties a shim to a library version.** Shims are matched by module name
   alone. The only record of what they are held to is the package set the test
-  suite resolves: 87.4.0 (`test-suite/spago.yaml` and `spago.lock`).
+  suite resolves: 87.4.0 (~~`test-suite/spago.yaml` and `spago.lock`~~ since
+  later on 2026-12-22, `corpus/spago.yaml` in the conformance kit at
+  `bin/kit-pin`, so moving that pin can move the set).
   `bin/purejl --which` prints it for a checkout, but `purejl --version` does not.
   So **a release must state the set it is held to**. The set moving under the
   shims is not hypothetical: on 2026-12-21 it changed what JavaScript answers for

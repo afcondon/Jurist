@@ -1,0 +1,25 @@
+# How the conformance kit builds and runs its corpus on this backend. The kit
+# (bin/kit) has the corpus, the reference and the judge; `judge/run.py --help`
+# there describes this file. divergences.json is ours: the ledger.
+schema = 1
+backend = "julia"
+ledger = "divergences.json"
+
+# The reference implementation: the Haskell compiler, on raw CoreFn (ADR-0009).
+# Its build also compiles the corpus, once, for both lanes.
+[[lane]]
+name = "purejl"
+build = ["./build-purejl.sh", "{kit}", "{out}"]
+run = [
+  "julia", "-e",
+  'include(ARGS[1]); getfield(Main, Symbol(replace(ARGS[2], "." => "_"))).main()',
+  "{out}/output-jl/loader.jl", "{module}",
+]
+
+# backend-jl, on purescript-backend-optimizer's IR. It has no runtime and no
+# foreign shims of its own, and takes the ones purejl wrote.
+[[lane]]
+name = "backend-jl"
+needs = ["purejl"]
+build = ["./build-backend-jl.sh"]
+run = ["./run-backend-jl.sh", "{work}/purejl", "{out}/{module}", "{module}"]

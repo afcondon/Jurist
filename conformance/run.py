@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The library conformance lane: programs that judge the backend.
 
-`test-suite/` compares two runs of a corpus written here. The entries below
-hold the backend to something else: the representation table its shims are
-written against, and a third party's own conformance vectors.
+`test-suite/` runs the conformance kit's corpus against its reference. The
+entries below hold the backend to something else: the representation table its
+shims are written against, and a third party's own conformance vectors.
 `bin/conformance.sh` runs this, so CI does. They live here and not among the
 examples because they are evidence about the backend, and stay with it
 wherever the examples go.
@@ -54,9 +54,8 @@ ENTRIES = [
 
 # The workspaces outside examples/, which the demo lane answers for.
 WORKSPACES = Workspaces(
-    roots=["conformance", "test-suite", "backend-jl", "perf", "perf-seam", "test-project"],
+    roots=["conformance", "backend-jl", "perf", "perf-seam", "test-project"],
     elsewhere={
-        "test-suite": "bin/conformance.sh",
         "backend-jl": "bin/conformance.sh",
         "conformance/foreign-files": "bin/conformance.sh",
         "perf": "bin/conformance.sh",

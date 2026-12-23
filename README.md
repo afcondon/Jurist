@@ -223,19 +223,21 @@ The headline claim: **the Julia backend produces byte-identical output to
 the reference JS backend** over the shared `Test.*` corpus, except for a
 finite, enumerated list of deliberate divergences.
 
-The suite compiles every module under `test-suite/src/Test/` once with
-`purs --codegen corefn,js`, runs each module on Node **and** on Julia
-(via purejl), and diffs every line, `TEST <name>: <value>` or not:
+The corpus, what it prints on JavaScript, and the judge are in the
+[conformance kit](https://github.com/afcondon/purescript-backend-conformance),
+a repository of its own that this one takes at the commit in `bin/kit-pin`.
+`test-suite/adapter.toml` tells it how to build and run the corpus on Julia,
+through both of this repository's implementations, and every line is
+compared, `TEST <name>: <value>` or not:
 
 ```bash
-cd test-suite
-python3 run_tests.py            # build both backends + compare
+python3 "$(bin/kit)/judge/run.py" --adapter test-suite/adapter.toml
 ```
 
 **This README quotes no counts, on purpose.** They move with the corpus, and
-figures quoted here have gone stale more than once. The last line the gate
-prints is the claim: how many lines were identical, how many were ledgered,
-and how many failed.
+figures quoted here have gone stale more than once. The judge's last lines
+are the claim: how many tests were identical, how many were ledgered, how many
+failed, and at which commit of the kit.
 
 Coverage: ADTs and pattern matching (literal/array/record/nested
 patterns, guards with fall-through, multi-scrutinee), the full

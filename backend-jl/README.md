@@ -30,7 +30,7 @@ reference.
 ```
 
 The shared corpus is the lane's gate, and its figure is whatever
-`./run_conformance.sh` prints last; none is quoted here, because it moves with
+`../bin/conformance.sh` prints; none is quoted here, because it moves with
 the corpus. The figure above is dated 2026-07-31, and nothing gates on it.
 
 The oracle lane (`purejl`) scores 341/347 on the same corpus, run the same day
@@ -147,11 +147,11 @@ inlines two of those helpers away into plain self-loops that complete. See
 spago build
 
 # emit Julia for a whole corefn output directory, pruned to one entry point
-node run.mjs --corefn-dir ../test-suite/output --output-dir out --main Test.ADTs
+node run.mjs --corefn-dir ../test-suite/.conformance/purejl/output --output-dir out --main Test.ADTs
 
 # the runtime and the foreigns come from the oracle lane
-cp ../test-suite/output-jl/purejl_runtime.jl out/
-cp ../test-suite/output-jl/*_foreign.jl out/
+cp ../test-suite/.conformance/purejl/output-jl/purejl_runtime.jl out/
+cp ../test-suite/.conformance/purejl/output-jl/*_foreign.jl out/
 
 julia out/main.jl
 ```
@@ -163,12 +163,12 @@ dependency order, and `main.jl` runs it.
 ## Conformance
 
 ```bash
-./run_conformance.sh                # builds purejl first, then this lane
-./run_conformance.sh --skip-purejl  # reuse ../test-suite/output-jl
+cd ..
+python3 "$(bin/kit)/judge/run.py" --adapter test-suite/adapter.toml --lane backend-jl
 ```
 
-The `Test.*` corpus is shared with `purepy`, Pythia and Gnomon — one family
-conformance kit, per-backend divergence ledgers.
+`purejl` is built first, for the runtime and the foreigns. The corpus and the
+judge are the conformance kit's; the divergence ledger is ours.
 
 ## Layout
 

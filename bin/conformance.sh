@@ -31,10 +31,16 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
+# The corpus, the reference and the judge are the conformance kit's, at the
+# commit in bin/kit-pin. Without it there is no gate, so no kit is a failure
+# and not a NOT RUN.
+echo "==> the conformance kit (bin/kit)"
+kit="$(bin/kit)"
+
 # The judge first. A hole in it makes every lane below green for nothing, and
 # this needs no compiler and takes a moment.
-echo "==> the judge's own negative controls (test-suite/test_ledger.py)"
-python3 test-suite/test_ledger.py
+echo "==> the judge's own negative controls"
+python3 "$kit/judge/test_judge.py"
 
 # bin/purejl is the compiler every step below runs. PUREJL names a prebuilt
 # one, and then nothing is built and this gate vouches for that binary, not for
@@ -51,13 +57,6 @@ bin/purejl --which
 echo "==> library conformance (conformance/)"
 conformance/run.py --strict
 
-echo "==> differential suite (test-suite)"
-(
-  cd test-suite
-  python3 run_tests.py
-)
-
-echo "==> optimizer lane: backend-jl over the shared corpus"
 # The optimizer is a sibling checkout, PINNED to the commit in
 # bin/optimizer-pin. Unpinned, upstream b8d96a9 (2026-07-24) changed an API
 # backend-jl uses and the lane broke without anyone changing this repo (review
@@ -72,10 +71,17 @@ if [[ ! -d "$opt_dir" ]]; then
 elif [[ "$(git -C "$opt_dir" rev-parse HEAD)" != "$opt_pin" ]]; then
   opt_why="$opt_dir is at $(git -C "$opt_dir" rev-parse --short HEAD), not the pinned ${opt_pin:0:7} (bin/optimizer-pin)"
 fi
+lanes=(--lane purejl)
 if [[ -z "$opt_why" ]]; then
-  ( cd backend-jl && ./run_conformance.sh --skip-purejl )
-else
-  echo "    NOT RUN — $opt_why."
+  lanes+=(--lane backend-jl)
+fi
+
+# Both lanes are in test-suite/adapter.toml; the ledger is ours, beside it.
+echo "==> differential suite: the kit's corpus, on both lanes (test-suite)"
+python3 "$kit/judge/run.py" --adapter test-suite/adapter.toml "${lanes[@]}"
+
+if [[ -n "$opt_why" ]]; then
+  echo "    backend-jl NOT RUN — $opt_why."
   echo "    To run it: git -C $opt_dir checkout $opt_pin (see backend-jl/README.md)."
   if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
     echo "::warning title=Optimizer lane NOT RUN::backend-jl was not tested: $opt_why. Nothing here vouches for the optimizer lane."

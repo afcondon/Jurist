@@ -180,7 +180,7 @@ cannot vouch for it either way. Three rounds cost about 70 s here, with the
 build, so Jurist keeps the default.
 
 **The optimizer lane is in the canary.** `backend-jl` runs the same corpus
-(emitted per `Bench.Main` exactly as `backend-jl/run_conformance.sh` does,
+(emitted per `Bench.Main` exactly as `test-suite/run-backend-jl.sh` does,
 with the oracle lane's runtime and shims), has its own checksums cross-checked
 and its own index. It owns its own code generator, so it needs its own
 guard. When `../purescript-backend-optimizer` is not checked out, the canary

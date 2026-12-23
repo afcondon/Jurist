@@ -56,7 +56,12 @@ echo "$(echo "$version" | head -n 1), sha256 $digest"
 echo "  $binary"
 echo "  $origin"
 if [ -z "${PUREJL:-}" ]; then
-  # Only for this checkout: the corpus here says nothing about another binary.
-  package_set="$(sed -n 's/^ *registry: *//p' "$root/test-suite/spago.yaml")"
-  echo "  its shims are held to package set $package_set (test-suite/spago.yaml)"
+  # Only for this checkout: the corpus says nothing about another binary.
+  workspace="$root/.conformance-kit/corpus/spago.yaml"
+  if [ -f "$workspace" ]; then
+    package_set="$(sed -n 's/^ *registry: *//p' "$workspace")"
+    echo "  its shims are held to package set $package_set (the kit in bin/kit-pin)"
+  else
+    echo "  its shims are held to the package set of the kit in bin/kit-pin (not fetched; run bin/kit)"
+  fi
 fi

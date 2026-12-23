@@ -1,7 +1,7 @@
 # The foreign-file lane: where purejl finds a module's Julia foreign.
 # run.py copies this directory to a scratch one and builds it there.
 #
-# No `backend:` section, as in test-suite/: the run needs both CoreFn and the
+# No `backend:` section, as in the conformance kit: the run needs both CoreFn and the
 # JavaScript that the Julia is compared with, so it drives purs itself.
 package:
   name: foreign-files

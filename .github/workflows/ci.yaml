@@ -94,9 +94,10 @@ jobs:
       - uses: julia-actions/setup-julia@v2
         with:
           # Pinned to the patch, like GHC, purs, spago and the runner image:
-          # "1.12" takes the newest 1.12. This is the version the examples'
-          # committed Manifest.toml files were resolved on and the local gate
-          # runs (quartermaster's nixpkgs julia-bin).
+          # "1.12" takes the newest 1.12. This is the version the local gate
+          # runs (quartermaster's nixpkgs julia-bin) and the examples'
+          # committed Manifest.toml files, in their own repository, were
+          # resolved on.
           version: "1.12.6"
 
       - uses: actions/setup-python@v5
@@ -129,45 +130,6 @@ jobs:
           [ -f conformance.log ] || exit 0
           tail -n 40 conformance.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' > tail.txt
           echo "::error title=Conformance lane (last 40 lines)::$(cat tail.txt)"
-
-      # The demo lane rebuilds every example and holds the data the site draws
-      # to a fresh run. It needs the examples' Julia packages (Catlab,
-      # ModelingToolkit, ..), pinned by their committed Manifest.toml files;
-      # a cold install is slow, so the depot is cached on those files.
-      - name: Restore the Julia depot (the examples' packages)
-        id: juliadepot
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.julia
-          key: ${{ runner.os }}-julia-1.12-depot-${{ hashFiles('examples/**/Manifest.toml') }}
-          restore-keys: ${{ runner.os }}-julia-1.12-depot-
-
-      # Two of the demo lane's entries run on the BEAM. Pinned, like the other
-      # runtimes: this is the OTP the committed transcripts were recorded on.
-      - uses: erlef/setup-beam@v1
-        with:
-          otp-version: "28.5.0.3"
-          version-type: strict
-
-      - name: Install the Erlang backend for PureScript
-        run: npm ci
-        working-directory: examples/numexpr-edsl/beam
-
-      - name: Demo lane
-        # --strict: on CI an example that does not run is a failure, not a
-        # NOT RUN. The numeric tolerances in bin/demos.py were measured on an
-        # M4; if this x86 runner exceeds one, read the comment there before
-        # widening anything.
-        run: |
-          set -o pipefail
-          bin/demos.py --strict 2>&1 | tee demos.log
-
-      - name: Save the Julia depot
-        if: always() && steps.juliadepot.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.julia
-          key: ${{ runner.os }}-julia-1.12-depot-${{ hashFiles('examples/**/Manifest.toml') }}
 
       # Save even when the lane fails: the expensive part (the cold stack build
       # of purs-as-library + purejl) has already populated the cache dirs by

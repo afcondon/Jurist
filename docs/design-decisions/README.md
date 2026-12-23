@@ -66,6 +66,7 @@ place:
 | 0012 | [Records are `PSRecord`, a NamedTuple Julia can see through](0012-records-as-named-tuples.md) | Accepted (2026-11-27; supersedes 0001's record and dictionary rows) |
 | 0013 | [Core-library foreigns live in the backend, not in forked libraries](0013-core-foreigns-in-the-backend.md) | Accepted (backfill; true since 2026-06-05) |
 | 0014 | [A library cannot yet declare the Julia packages it needs](0014-declaring-julia-packages.md) | Proposed (an open problem; nothing is decided) |
+| 0015 | [The examples are a repository of their own](0015-examples-in-their-own-repository.md) | Accepted (2026-12-23) |
 
 ## Scope
 

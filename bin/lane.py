@@ -10,13 +10,16 @@ to and the repository it is in from whoever calls it, as a `Lane`.
 There are two tables:
 
     conformance/run.py    what judges the backend, run by bin/conformance.sh
-    bin/demos.py          the examples and the data the demo site draws
+    bin/demos.py          the examples and the data the demo site draws, in the
+                          repository jurist-examples
 
 There is one engine because there must be one meaning of "held". It lives
 with the backend, never with the examples: they depend on the backend and
-not the other way round. A table in another repository imports this file from
-the checkout of Jurist it takes `purejl` from, by putting that checkout's
-`bin/` on PYTHONPATH; nothing here assumes the two are the same repository.
+not the other way round. The examples' table imports this file from the
+checkout of Jurist it takes `purejl` from, by putting that checkout's `bin/` on
+the module path; nothing here assumes the two are the same repository. So the
+names a table uses (Lane, Entry, Output, SameValues, Workspaces, Failed, main)
+are an interface: change one, and the examples follow when they move their pin.
 
 Every run begins by saying which `purejl` it used: the binary the environment
 variable PUREJL names, or this checkout's own build (see bin/purejl).
@@ -607,7 +610,7 @@ def check_workspaces(lane: Lane) -> list[str]:
 
 
 def main(lane: Lane) -> int:
-    """The command line of a lane: what `bin/demos.py` and its like run."""
+    """The command line of a lane: what `conformance/run.py` and its like run."""
     ap = argparse.ArgumentParser(prog=lane.command)
     ap.add_argument("names", nargs="*", help="entries to check (default: all)")
     ap.add_argument("--record", action="store_true",

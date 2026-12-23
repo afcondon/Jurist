@@ -15,7 +15,7 @@ import SciMLBase
 import StaticArrays
 
 const R_ESC_SQ = 9.0
-const TOL = 1.0e-8            # matches examples/stability-atlas/native
+const TOL = 1.0e-8            # matches stability-atlas/native in jurist-examples
 
 # --- the vector field (identical to the native arm) --------------------------
 

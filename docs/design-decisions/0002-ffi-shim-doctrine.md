@@ -68,6 +68,12 @@ and Julia-shaped-library** shims.
   returning `Maybe` and `lu` returning a record); the indefinite-matrix case
   yields `Nothing` with no hand-written tag-tuple anywhere in the shim.
 
+> **Note, 2026-12-23.** ~~`examples/st-number-vector`~~, and every other path under
+> `examples/` in this record, is now in the repository `jurist-examples`
+> ([0015](0015-examples-in-their-own-repository.md)). The two library shims that
+> return a literal `Dict{String,Any}` (last note on records below) went with
+> it, so no gate here compiles them.
+
 > **Hazard found 2026-07-31 — a shim cannot reach another module's shim.**
 > A shim is `include`d INTO its owning module ([0006](0006-module-layout-loader.md)),
 > so `Effect_Exception_foreign` is a *file*, never a module, and

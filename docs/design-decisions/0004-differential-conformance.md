@@ -26,7 +26,7 @@ run each module on Node **and** on Julia (via `purejl`), and diff every
   shown** next to the Julia one. These are reported but do not fail the run.
 - Test modules are **foreign-free** (differential testing requires every
   module to run on both backends; user FFI stays out — the seam demos live in
-  `examples/` instead).
+  ~~`examples/`~~ the repository `jurist-examples`, since 2026-12-23, instead).
 - The runner (`test-suite/run_tests.py`) is stdlib-only with a CI-able exit
   code: 0 iff no *unexpected* divergence and no module-level error.
 

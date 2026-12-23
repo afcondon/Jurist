@@ -19,8 +19,12 @@ When a package is missing, the build succeeds. The failure comes when Julia load
 the program: a shim is `include`d as its module loads, so the import fails before
 `main` runs, whether or not the program would have used that library.
 
-This does not hurt yet. Every taker is in this repository, commits its
+This does not hurt yet. Every taker is in ~~this repository~~, commits its
 `Manifest.toml`, and is rebuilt by the demo lane.
+
+> **Note, 2026-12-23.** Every taker is now in `jurist-examples`, beside the
+> libraries it takes ([0015](0015-examples-in-their-own-repository.md)). The rest
+> of the paragraph holds there.
 
 ## Decision
 

@@ -1,0 +1,141 @@
+name: Examples
+
+# The lane of the examples repository (jurist-examples), against the purejl
+# this commit builds. It is not part of CI and gates nothing: it takes half an
+# hour on a runner, and most changes here cannot move an example. It is how a
+# change to the backend that breaks one is noticed within a day.
+#
+# OFF until the repository variable EXAMPLES_REPOSITORY is set, to
+# `afcondon/jurist-examples`, once that repository exists and is public: it is
+# cloned without a token. Until then a run says NOT RUN and passes.
+#
+#   gh variable set EXAMPLES_REPOSITORY --body afcondon/jurist-examples
+#   gh workflow run examples.yaml --ref my-branch     before merging a change
+#                                                     that may move an example
+#
+# GitHub starts a schedule on the default branch only, and stops it in a public
+# repository after 60 days without activity.
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+    inputs:
+      examples-ref:
+        description: "branch, tag or commit of the examples repository"
+        default: main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  not-configured:
+    if: vars.EXAMPLES_REPOSITORY == ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::warning title=Examples NOT RUN::the repository variable EXAMPLES_REPOSITORY is not set, so no example was held to this compiler"
+
+  examples:
+    if: vars.EXAMPLES_REPOSITORY != ''
+    runs-on: ubuntu-24.04
+    steps:
+      # At the workspace root, as in ci.yaml, so that the two share a stack
+      # cache: a cache is found by its paths as well as its key. The versions
+      # below are ci.yaml's too, and the reasons for them are there.
+      - uses: actions/checkout@v4
+
+      - name: Check out the examples beside this repository
+        env:
+          REPOSITORY: ${{ vars.EXAMPLES_REPOSITORY }}
+          REF: ${{ inputs.examples-ref || 'main' }}
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          git clone -q "https://github.com/$REPOSITORY.git" ../jurist-examples
+          git -C ../jurist-examples checkout -q "$REF"
+          echo "examples: $(git -C ../jurist-examples log -1 --format='%h %s')"
+
+      - name: Setup Haskell / Stack
+        uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.8.4"
+          enable-stack: true
+          stack-version: "3.9.3"
+
+      # Restored and never saved: ci.yaml keeps this cache.
+      - name: Restore stack cache (snapshot + work dir)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.stack
+            .stack-work
+          key: ${{ runner.os }}-ghc-9.8.4-stack-${{ hashFiles('stack.yaml.lock', 'package.yaml') }}
+          restore-keys: ${{ runner.os }}-ghc-9.8.4-stack-
+
+      - name: Build purejl
+        run: stack build
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Setup PureScript (purs + spago)
+        run: npm install -g purescript@0.15.17 spago@1.0.5
+
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: "1.12.6"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # hashFiles sees only the workspace, and the examples are outside it.
+      - name: Name the Julia depot
+        id: manifests
+        run: |
+          cd ../jurist-examples
+          echo "hash=$(git ls-files -s 'examples/**/Manifest.toml' | sha256sum | cut -c1-40)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the Julia depot (the examples' packages)
+        id: juliadepot
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.julia
+          key: ${{ runner.os }}-julia-1.12-depot-${{ steps.manifests.outputs.hash }}
+          restore-keys: ${{ runner.os }}-julia-1.12-depot-
+
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: "28.5.0.3"
+          version-type: strict
+
+      - name: Install the Erlang backend for PureScript
+        run: npm ci
+        working-directory: ../jurist-examples/examples/numexpr-edsl/beam
+
+      - name: Demo lane, with this checkout's engine and compiler
+        env:
+          JURIST: ${{ github.workspace }}
+        run: |
+          set -o pipefail
+          ../jurist-examples/bin/demos.py --strict 2>&1 | tee demos.log
+
+      - name: Summarise a failing lane
+        if: failure()
+        run: |
+          [ -f demos.log ] || exit 0
+          tail -n 40 demos.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' > tail.txt
+          echo "::error title=Examples (last 40 lines)::$(cat tail.txt)"
+
+      - name: Save the Julia depot
+        if: always() && steps.juliadepot.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.julia
+          key: ${{ runner.os }}-julia-1.12-depot-${{ steps.manifests.outputs.hash }}

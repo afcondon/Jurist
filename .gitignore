@@ -12,43 +12,8 @@ test-project/node_modules/
 # OS
 .DS_Store
 
-# examples
-examples/*/output/
-examples/*/output-jl/
-examples/*/.spago/
-
-# numexpr-edsl is split into per-backend workspaces (core/julia/node/beam), so
-# the build artifacts sit one level deeper than the examples/*/ patterns reach.
-examples/numexpr-edsl/*/output/
-examples/numexpr-edsl/*/output-jl/
-examples/numexpr-edsl/*/output-erl/
-examples/numexpr-edsl/*/output-py/
-examples/numexpr-edsl/*/.spago/
-examples/numexpr-edsl/*/node_modules/
-examples/numexpr-edsl/beam/ebin/
-
-# staged-integrator has a Node companion one level down.
-examples/staged-integrator/*/output/
-examples/staged-integrator/*/.spago/
-examples/staged-integrator/*/node_modules/
-erl_crash.dump
-
-# catlab-portable is split into per-backend workspaces like numexpr-edsl
-examples/catlab-portable/*/output/
-examples/catlab-portable/*/output-erl/
-examples/catlab-portable/*/.spago/
-examples/catlab-portable/*/ebin/
-
-# Julia env: Project.toml AND Manifest.toml are committed. The Manifest was
-# ignored until 2026-11-19, so every run resolved whatever versions were
-# current, and the demo lane (bin/demos.py) found the committed data had
-# drifted from what today's packages compute. A pinned Manifest is what
-# makes "the data on the site is what this code produces" checkable.
-
-# The lanes' logs (bin/lane.py); examples/.demo-logs/ was their name until
-# 2026-12-22
+# The lanes' logs (bin/lane.py)
 .lane-logs/
-examples/.demo-logs/
 
 # conformance/: programs that judge the backend, run by conformance/run.py
 conformance/*/output/
@@ -70,41 +35,10 @@ perf/.spago/
 # python bytecode cache
 __pycache__/
 
-# Tier-2 increment-4 backend output (reproducible; committed copy lives in viz/public/)
-examples/numexpr-edsl/julia/double-pendulum.json
-# Tier-2 increment-5 LaTeX output (reproducible; committed copy lives in diff-viz/)
-examples/numexpr-edsl/julia/derivatives.js
-examples/numexpr-edsl/julia/derivatives.json
-# Tier-2 increment-6 roots output (reproducible; committed copy lives in roots-viz/)
-examples/numexpr-edsl/julia/roots.js
-# Tier-2 increment-7 optimization output (reproducible; committed copy in opt-viz/)
-examples/numexpr-edsl/julia/optimize.js
-# Tier-2 increment-9 unit-validation receipts (reproducible; committed copy in site/data/)
-examples/numexpr-edsl/julia/units.js
-# dimensioned receipts (reproducible; committed copy in site/data/)
-examples/dimensioned/dimensioned.js
-# Tier-3 petri-catlab output (reproducible; committed copy in petri-viz/)
-examples/petri-catlab/petri.js
-# Tier-3 catlab-patterns output (reproducible; committed copy in pattern-viz/)
-examples/catlab-patterns/patterns.js
-# Tier-3 catlab-schema output (reproducible; committed copy in schema-viz/)
-examples/catlab-schema/schema.js
-# Tier-3 catlab-migration output (reproducible; committed copy in migration-viz/)
-examples/catlab-migration/migration.js
-
 # LSP ide-server port file
 .psc-ide-port
 
-# ad-hoc site bundles (e.g. for phone transfer)
-site.zip
-
-# stability-atlas is split into per-workspace builds like numexpr-edsl
-# (the committed web/public/index.js bundle follows the site/ precedent
-# of committing generated demo artifacts)
-examples/stability-atlas/*/output/
-examples/stability-atlas/*/output-jl/
-examples/stability-atlas/*/.spago/
-examples/stability-atlas/*/node_modules/
+# direnv
 .direnv/
 
 # backend-jl (the optimizer-consumer lane, ADR-0009)
@@ -113,7 +47,7 @@ backend-jl/output-jl-opt/
 backend-jl/.spago/
 backend-jl/spago.lock
 
-# The seam-tax lane's build products (same rule as examples/ and perf/)
+# The seam-tax lane's build products (same rule as perf/)
 perf-seam/output/
 perf-seam/output-jl/
 perf-seam/.spago/

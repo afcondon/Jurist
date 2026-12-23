@@ -1,6 +1,7 @@
 # Julia-hosted PureScript: the REPL direction, and what the slider shows
 
-*Probed live 2026-06-11. Companion to `docs/units-and-dimensions.md`; the
+*Probed live 2026-06-11. Companion to `docs/units-and-dimensions.md` (in
+jurist-examples since 2026-12-23, with the examples named below); the
 "before/after slider" concept is Andrew's — one diagram, two views of the same
 seam.*
 

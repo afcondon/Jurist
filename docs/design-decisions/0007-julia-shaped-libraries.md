@@ -395,3 +395,12 @@ packaging code includes everything under `src/` (`includedGlobs` in
 registry-dev), and a local simulation of the installed layout
 (`.spago/p/<name>-<version>/`) built and ran. No registry package carrying a
 `.jl` has been published or fetched.
+
+## Addendum (2026-12-23): the libraries and their programs left this repository
+
+Everything this record places under `examples/`, and the demo lane
+(`bin/demos.py`) that holds it, is in the repository
+[jurist-examples](https://github.com/afcondon/jurist-examples), at the same paths
+([0015](0015-examples-in-their-own-repository.md)). The doctrine stays here,
+because it says how to write a library for this backend. The figures and claims
+above are held by that repository's lane and no longer by this one's CI.

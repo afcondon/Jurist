@@ -51,3 +51,8 @@ backend-jl/spago.lock
 perf-seam/output/
 perf-seam/output-jl/
 perf-seam/.spago/
+
+# test-suite: what a plain spago build there leaves
+test-suite/output/
+test-suite/output-jl/
+test-suite/.spago/
